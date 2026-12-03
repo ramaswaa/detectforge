@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Who Grades the Robot's Homework? · DetectForge</title>
-<meta name="description" content="An illustrated, hand-written walkthrough of DetectForge: an LLM agent that writes Sigma detection rules, and a benchmark it can't cheat on.">
-<meta property="og:title" content="Who Grades the Robot's Homework?">
-<meta property="og:description" content="An LLM agent that writes detection rules, and a test it can't cheat on. Illustrated walkthrough.">
+<title>Can You Trust an AI-Written Detection Rule Before It Hits Production? · DetectForge</title>
+<meta name="description" content="An illustrated walkthrough of DetectForge: how to check an LLM-written SIEM detection rule before it reaches production.">
+<meta property="og:title" content="Can You Trust an AI-Written Detection Rule Before It Hits Production?">
+<meta property="og:description" content="LLM-written SIEM rules fail silently or flood the SOC. Replay tests, a deterministic gate and human sign-off. Illustrated walkthrough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Patrick+Hand&family=Permanent+Marker&family=Gochi+Hand&display=swap" rel="stylesheet">
@@ -46,7 +46,7 @@ a{color:var(--blue)}
 /* hero */
 .hero{min-height:min(92vh,900px);display:flex;flex-direction:column;justify-content:center;position:relative;padding-top:40px}
 .hero .kicker{font-family:var(--note);font-size:30px;color:var(--red);transform:rotate(-3deg);display:inline-block}
-.hero h1{font-size:clamp(46px,8vw,86px);margin:10px 0 0}
+.hero h1{font-size:clamp(38px,6vw,62px);max-width:640px;margin:10px 0 0}
 .hero h1 .w{display:inline-block;white-space:nowrap;margin-right:.28em}
 .hero h1 .w span{display:inline-block;opacity:0;transform:translateY(30px) rotate(-6deg);animation:drop .6s cubic-bezier(.2,1.6,.4,1) forwards}
 @keyframes drop{to{opacity:1;transform:none}}
@@ -191,8 +191,8 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
 <!-- ============ HERO ============ -->
 <section class="hero">
   <span class="kicker">DetectForge · an illustrated walkthrough</span>
-  <h1 aria-label="Who grades the robot's homework?"></h1>
-  <p class="sub">Building an LLM agent that writes detection rules, and a test it <span class="mark in">can't cheat on</span>.</p>
+  <h1 aria-label="Can You Trust an AI-Written Detection Rule Before It Hits Production?"></h1>
+  <p class="sub">An LLM agent that writes SIEM detection rules, and the <span class="mark in">replay tests, gate and human sign-off</span> that decide whether a rule ships.</p>
   <p class="time">Pictures, a few puzzles, some arguing. ~15 minutes. ☕</p>
   <svg class="robot" viewBox="0 0 200 240" aria-hidden="true">
     <g stroke="#23262b" stroke-width="4" fill="#fff" stroke-linecap="round" stroke-linejoin="round">
@@ -214,10 +214,13 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
 
 <!-- ============ INTRO ============ -->
 <section>
-  <h2 class="reveal">Your brain on detection rules<svg class="uline" viewBox="0 0 400 18" preserveAspectRatio="none"><path d="M2,10 C80,2 160,16 240,8 S360,4 398,12"/></svg></h2>
-  <p class="reveal">Your brain wants to skip this. It has seen a hundred <i>"I built an AI agent"</i> posts. They all end the same way: a demo, a screenshot, and <span class="note">"it works!"</span></p>
-  <p class="reveal">So here's a question your brain <span class="mark">can't</span> skip:</p>
-
+  <h2 class="reveal"><span class="num">The problem</span>Fast to write, costly to get wrong<svg class="uline" viewBox="0 0 400 18" preserveAspectRatio="none"><path d="M2,10 C80,2 160,16 240,8 S360,4 398,12"/></svg></h2>
+  <p class="reveal">Security teams are starting to let LLMs draft detection rules. It's fast, and the rules look convincing. But a bad rule fails in one of two expensive ways:</p>
+  <div class="cast reveal" style="grid-template-columns:1fr 1fr">
+    <div class="sticky" style="margin:0;background:#ffd9d2;transform:rotate(-1.5deg)"><b>🔕 It stays silent</b><br>The attack happens, the rule doesn't fire, and you find out in the incident review.</div>
+    <div class="sticky" style="margin:0;transform:rotate(1.5deg)"><b>🔔 It never shuts up</b><br>It fires on normal CI/CD, admin and developer activity. The SOC learns to ignore it, then disables it.</div>
+  </div>
+  <p class="reveal">Both kinds of rule look fine in a demo. So the question a detection lead actually has to answer is:</p>
   <div class="box brain reveal">
     <span class="tag">THINK ABOUT IT</span><span class="icon">🧠</span>
     <p>An LLM reads a threat advisory and writes a SIEM rule for it. The rule looks great, and it even catches every attack in your test logs.</p>
@@ -399,7 +402,7 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
 <script>
 // Hero title: hand-dropped letters
 (function(){
-  const h=document.querySelector('.hero h1'); const txt="Who grades the robot's homework?";
+  const h=document.querySelector('.hero h1'); const txt="Can you trust an AI-written detection rule before it hits production?";
   let i=0; for(const word of txt.split(' ')){const w=document.createElement('span'); w.className='w'; w.setAttribute('aria-hidden','true');
     for(const ch of word){const s=document.createElement('span'); s.textContent=ch; s.style.animationDelay=(0.3+i*0.045)+'s'; w.appendChild(s); i++;}
     h.appendChild(w); i++;}

@@ -1,16 +1,19 @@
-# Who Grades the Robot's Homework?
+# Can You Trust an AI-Written Detection Rule Before It Hits Production?
 
-### Building an LLM agent that writes detection rules, and a test it can't cheat on
+### An LLM agent that writes SIEM detection rules, and the replay tests, gate and human sign-off that decide whether a rule ships
 
 > *A brain-friendly walkthrough of DetectForge. Plenty of pictures, a few puzzles, some arguing. Allow about 15 minutes.*
 
 ---
 
-## Your brain on detection rules
+## The problem: fast to write, costly to get wrong
 
-Your brain wants to skip this. It has seen a hundred "I built an AI agent" posts, and they all end the same way: a demo, a screenshot, and *"it works!"*
+Security teams are starting to let LLMs draft detection rules. It's fast, and the rules look convincing. But a bad rule fails in one of two expensive ways:
 
-So let's start with a question your brain can't skip:
+- 🔕 **It stays silent.** The attack happens, the rule doesn't fire, and you find out in the incident review.
+- 🔔 **It never shuts up.** It fires on normal CI/CD, admin and developer activity. The SOC learns to ignore it, then disables it.
+
+Both kinds of rule look fine in a demo. So the question a detection lead actually has to answer is:
 
 > 🧠 **Think about it**
 >
