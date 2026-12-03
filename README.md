@@ -6,7 +6,7 @@ DetectForge is a proof-of-concept for **SecOps & Detection Engineering** that as
 
 It compares four ways of producing the rule: a naive single prompt, a single prompt with the same context the agent gets (schema, existing rules, sample benign logs), that prompt plus one compile-fix retry, and an OpenAI tool-calling agent that tests and revises its rule against dev events. On this synthetic corpus, **context does most of the work**: with gpt-4.1, a single prompt with context passed 14/25 held-out runs against the agent's 17/25, a gap too small to separate at this sample size, for about a tenth of the cost. The agent's loop clearly helps a smaller model (gpt-4.1-mini: 13/25 vs 3/25). See [Benchmark Results](#benchmark-results-held-out-v4-2026-12-03).
 
-📖 **Prefer pictures?** Read the illustrated walkthrough: [Who Grades the Robot's Homework?](docs/article/ARTICLE.md)
+📖 **Prefer pictures?** Read the illustrated walkthrough: [animated web version](https://ramaswaa.github.io/detectforge/article/) · [Markdown version](docs/article/ARTICLE.md)
 
 ## Why This Matters (CISO + Practitioner View)
 - **CISO Outcome:** No autonomous SIEM changes: every rule is replay-tested, gated, and requires human sign-off, and the benchmark reports what each generation strategy costs per rule that passes. (Time savings versus a human detection engineer have not been measured.)
