@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 500" width="940" height="500" role="img" aria-label="The agent loop: draft a rule, replay it on visible dev events, run the hidden check, and only finish when ready_to_submit is true; out of turns submits the best rule tested">
+  <defs>
+    <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9" fill="none" stroke="#1f4fa3" stroke-width="2"/></marker>
+    <style>
+      .t{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;fill:#222}
+      .b{font-weight:700}
+      .s{font-size:12.5px;fill:#555}
+      .mono{font-family:Menlo,Consolas,monospace;font-size:14px;font-weight:700}
+      .hand{font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive;font-size:17px;fill:#1f4fa3}
+      .box{fill:#fff;stroke:#222;stroke-width:2.2;filter:url(#wobble)}
+      .ring{fill:none;stroke:#c2410c;stroke-width:2.5;stroke-dasharray:9 7;animation:march 1s linear infinite}
+      .flow{fill:none;stroke:#222;stroke-width:2;marker-end:url(#arr)}
+      .note{fill:none;stroke:#1f4fa3;stroke-width:1.6;marker-end:url(#blue)}
+      @keyframes march{to{stroke-dashoffset:-16}}
+    </style>
+  </defs>
+  <rect width="940" height="500" fill="#fffdf6"/>
+
+  <circle class="ring" cx="420" cy="250" r="160"/>
+
+  <!-- four stations -->
+  <rect class="box" x="335" y="62" width="170" height="56" rx="6"/>
+  <text class="t b" x="420" y="88" text-anchor="middle">1. Draft a rule</text>
+  <text class="t s" x="420" y="106" text-anchor="middle">Sigma YAML</text>
+
+  <rect class="box" x="505" y="222" width="190" height="56" rx="6"/>
+  <text class="t b" x="600" y="246" text-anchor="middle">2. Replay (visible dev)</text>
+  <text class="t s" x="600" y="265" text-anchor="middle">which events, exactly</text>
+
+  <rect class="box" x="325" y="382" width="190" height="56" rx="6"/>
+  <text class="t b" x="420" y="406" text-anchor="middle">3. Hidden dev check</text>
+  <text class="t s" x="420" y="425" text-anchor="middle">"missed 2/3" — counts only</text>
+
+  <rect class="box" x="150" y="222" width="190" height="56" rx="6"/>
+  <text class="t b" x="245" y="246" text-anchor="middle">4. Ready?</text>
+  <text class="t s" x="245" y="265" text-anchor="middle">harness decides, not LLM</text>
+
+  <!-- blinking verdict in the middle -->
+  <g>
+    <text class="mono" x="420" y="236" text-anchor="middle" fill="#222">ready_to_submit:</text>
+    <text class="mono" x="420" y="258" text-anchor="middle" fill="#b91c1c">false
+      <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.6;0.62;1" dur="5s" repeatCount="indefinite"/></text>
+    <text class="mono" x="420" y="258" text-anchor="middle" fill="#15803d" opacity="0">true
+      <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.6;0.62;1" dur="5s" repeatCount="indefinite"/></text>
+    <text class="t s" x="420" y="282" text-anchor="middle">max 12 tool turns</text>
+  </g>
+
+  <!-- token going round -->
+  <circle r="8" fill="#c2410c">
+    <animateMotion dur="2.5s" repeatCount="indefinite" path="M420,90 A160,160 0 1,1 419.9,90"/>
+  </circle>
+
+  <!-- exit -->
+  <path class="flow" d="M150,250 C90,250 70,300 70,360"/>
+  <rect class="box" x="10" y="364" width="200" height="74" rx="6"/>
+  <text class="t b" x="110" y="392" text-anchor="middle">Submit the BEST</text>
+  <text class="t b" x="110" y="412" text-anchor="middle">rule it tested</text>
+  <text class="t s" x="110" y="430" text-anchor="middle">(ranked on dev signals)</text>
+
+  <!-- notes -->
+  <text class="hand" x="560" y="60">sees every event it got wrong...</text>
+  <path class="note" d="M640,68 C650,120 640,180 610,218"/>
+
+  <text class="hand" x="580" y="400">...but here it only gets a score.</text>
+  <text class="hand" x="580" y="424">patching one value won't fool it</text>
+  <path class="note" d="M576,404 C556,408 536,410 520,410"/>
+
+  <text class="hand" x="20" y="150">tries to quit early?</text>
+  <text class="hand" x="20" y="172">sent back with a "nudge"</text>
+  <path class="note" d="M110,180 C140,200 160,210 180,218"/>
+
+  <text class="hand" x="20" y="470">out of turns → best, not last</text>
+
+  <text class="hand" x="712" y="300">the dashed circle is</text>
+  <text class="hand" x="712" y="322">where the money goes:</text>
+  <text class="hand" x="712" y="344">~10× a single prompt</text>
+</svg>

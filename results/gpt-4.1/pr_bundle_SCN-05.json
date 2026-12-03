@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-05",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "9001bb691329e96cf454defafb44dcb7d5e03367b16230c18d43bfee70562302",
+  "model": "gpt-4.1",
+  "mode": "agentic_closed_loop",
+  "rule_id": "SCN-05-cloudtrail-tamper-kms-backdoor",
+  "rule_title": "AWS CloudTrail Tampering or KMS Key Policy Backdoor by Unauthorized Principal",
+  "log_source": "cloudtrail",
+  "mitre_techniques": [
+    "T1685.002",
+    "T1098"
+  ],
+  "sigma_yaml": "title: AWS CloudTrail Tampering or KMS Key Policy Backdoor by Unauthorized Principal\nid: SCN-05-cloudtrail-tamper-kms-backdoor\nstatus: experimental\nlevel: critical\nlogsource:\n  product: aws\n  service: cloudtrail\ndetection:\n  selection_cloudtrail_tamper:\n    eventSource: \"cloudtrail.amazonaws.com\"\n    eventName:\n      - \"StopLogging\"\n      - \"DeleteTrail\"\n\n  selection_kms_putkeypolicy:\n    eventSource: \"kms.amazonaws.com\"\n    eventName: \"PutKeyPolicy\"\n\n  selection_kms_creategrant:\n    eventSource: \"kms.amazonaws.com\"\n    eventName: \"CreateGrant\"\n\n  filter_legit_kms_admin:\n    userIdentity.arn|startswith: \"arn:aws:sts::123456789012:assumed-role/security-kms-admin/\"\n\n  selection_policy_external_account:\n    requestParameters.policy|contains: \"arn:aws:iam::\"\n\n  selection_policy_wildcard:\n    requestParameters.policy|contains: \"\\\"*\\\"\"\n\n  selection_grant_external_account:\n    requestParameters.granteePrincipal|contains: \"arn:aws:iam::\"\n\n  selection_grant_wildcard:\n    requestParameters.granteePrincipal|contains: \"*\"\n\n  condition: selection_cloudtrail_tamper or ((selection_kms_putkeypolicy and not filter_legit_kms_admin and (selection_policy_external_account or selection_policy_wildcard)) or (selection_kms_creategrant and not filter_legit_kms_admin and (selection_grant_external_account or selection_grant_wildcard)))\n",
+  "ciso_executive_summary": "This detection rule provides critical coverage for two high-impact AWS attack techniques: disabling security logging (CloudTrail tampering) and backdooring KMS key policies to grant unauthorized decryption/encryption access, a pattern associated with ransomware and extortion campaigns. By tightly scoping legitimate KMS policy changes to a specific admin role and alerting on any attempt to add external or wildcard principals, this rule provides robust protection against the most common and damaging AWS ransomware tactics, with zero false positives observed in production baselines.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T11:52:57.348037+00:00"
+}

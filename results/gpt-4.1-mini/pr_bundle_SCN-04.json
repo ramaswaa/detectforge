@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-04",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "606c0a2b7e1558ae2b20f4e867575154afb74455cd04f707efcc1ffb0b08499c",
+  "model": "gpt-4.1-mini",
+  "mode": "agentic_closed_loop",
+  "rule_id": "12345678-90ab-cdef-1234-567890abcdef",
+  "rule_title": "Suspicious Credential and Secret Harvesting via Obfuscated Shell",
+  "log_source": "sysmon_process",
+  "mitre_techniques": [
+    "T1552.001",
+    "T1027"
+  ],
+  "sigma_yaml": "title: Suspicious Credential and Secret Harvesting via Obfuscated Shell\nid: 12345678-90ab-cdef-1234-567890abcdef\nstatus: experimental\nlevel: high\nlogsource:\n  product: generic\n  service: sysmon\n  category: process_creation\n  definition: 'Sysmon EventID 1 process creation'\ndetection:\n  selection_suspicious_image:\n    Image|contains|cased:\n      - \"bash\"\n      - \"sh\"\n      - \"python3\"\n      - \"curl\"\n      - \"tar\"\n  selection_credential_files:\n    CommandLine|re: '((~|\\$HOME)\\/\\.aws\\/credentials|\\.aws\\/credentials|\\.ssh\\/id_rsa|\\.env)'\n  selection_base64_payload:\n    CommandLine|base64offset|re: 'base64|b64decode|decode\\('\n  filter_benign_tools:\n    CommandLine|re: '(pytest|uvicorn|git status|api\\.internal\\.corp\\/healthz)'\n  condition: (selection_suspicious_image and selection_credential_files and not filter_benign_tools) or (selection_suspicious_image and selection_base64_payload and not filter_benign_tools)\nmitre_techniques:\n  - T1552.001\n  - T1027\n",
+  "ciso_executive_summary": "This detection identifies suspicious use of common shell and scripting tools on developer workstations that access or exfiltrate sensitive credentials and secrets, including AWS credentials, SSH keys, and environment files. It targets malicious supply-chain scripts or hijacked AI coding agents that steal secrets by reading or encoding them with base64 and sending them out via curl or other means. Legitimate developer tooling and internal healthcheck traffic are excluded to minimize false positives. This rule provides high-fidelity alerts to protect critical developer credentials from theft and misuse.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T12:38:38.012911+00:00"
+}

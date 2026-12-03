@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-01",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "0720bb8994ac4c956abd69ca8e8250a2527c7fc14cf3338463b1d52dadb7e8aa",
+  "model": "gpt-4.1-mini",
+  "mode": "agentic_closed_loop",
+  "rule_id": "SCN-01-001",
+  "rule_title": "AWS IAM PassRole + Lambda Backdoor Privilege Escalation",
+  "log_source": "cloudtrail",
+  "mitre_techniques": [
+    "T1098",
+    "T1078.004"
+  ],
+  "sigma_yaml": "title: AWS IAM PassRole + Lambda Backdoor Privilege Escalation\nid: SCN-01-001\nstatus: experimental\nlevel: high\nlogsource:\n  product: aws\n  service: cloudtrail\n\ndetection:\n  selection_lambda_api:\n    eventSource: lambda.amazonaws.com\n    eventName|re: '^(CreateFunction20150331.*|UpdateFunctionCode20150331.*|UpdateFunctionConfiguration20150331.*)$'\n  selection_privileged_role:\n    requestParameters.roleArn|re: 'arn:aws:iam::\\d{12}:role/(prod-admin-exec|.*-admin-.*)'\n  filter_legitimate_identity_and_ip:\n    userIdentity.arn|re: '^arn:aws:sts::123456789012:assumed-role/github-actions-terraform-deploy/'\n    sourceIPAddress: '198.51.100.10'\n  filter_readonly_api:\n    eventName:\n      - ListFunctions20150331\n      - GetFunction20150331v2\n  condition: selection_lambda_api and selection_privileged_role and not filter_legitimate_identity_and_ip and not filter_readonly_api\n",
+  "ciso_executive_summary": "This detection rule identifies attackers exploiting AWS IAM PassRole permission to escalate privileges by creating or modifying Lambda functions with over-privileged execution roles outside the approved CI/CD pipeline and IP address. It effectively distinguishes legitimate deployments from malicious activity, enabling security teams to detect and respond to stealthy privilege escalation attempts leveraging Lambda functions in AWS environments.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 0.8889,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T12:38:38.010016+00:00"
+}

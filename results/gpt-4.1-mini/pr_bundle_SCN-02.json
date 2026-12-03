@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-02",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "0d07279e0c4bf8739dcd5fc09ca7b0f225b2476886db08045cd21ccddcc72c81",
+  "model": "gpt-4.1-mini",
+  "mode": "agentic_closed_loop",
+  "rule_id": "PROD-K8S-003",
+  "rule_title": "Kubernetes Interactive Pod Exec & Privileged Container Escape",
+  "log_source": "k8s_audit",
+  "mitre_techniques": [
+    "T1609",
+    "T1611"
+  ],
+  "sigma_yaml": "title: Kubernetes Interactive Pod Exec & Privileged Container Escape\nid: PROD-K8S-003\nstatus: stable\nlevel: critical\nlogsource:\n  product: kubernetes\n  service: audit\n\ndetection:\n  selection_exec:\n    verb: create\n    objectRef.resource: pods\n    objectRef.subresource: exec\n    objectRef.namespace|re: ^(payments-prod|auth-prod|prod-.*)$\n\n  selection_privileged_pod:\n    verb: create\n    objectRef.resource: pods\n    responseStatus.code: 201\n    user.username|re: ^(?!(system:serviceaccount:kube-system:|system:node:)).*\n  selection_privileged_pod_any:\n    - requestObject.spec.privileged: true\n    - requestObject.spec.hostPID: true\n    - requestObject.spec.hostPath|re: ^(/var/run/docker.sock|/etc.*)\n\n  condition: selection_exec or (selection_privileged_pod and 1 of selection_privileged_pod_any)\n",
+  "ciso_executive_summary": "This detection rule identifies critical Kubernetes cluster intrusions where attackers execute commands inside production pods or create privileged pods to escape container isolation and access host resources. It protects cloud environments by monitoring Kubernetes audit logs for suspicious pod exec invocations and privileged pod creations outside approved system service accounts, enabling early detection and response to container escape and credential theft attempts.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T12:38:38.011817+00:00"
+}

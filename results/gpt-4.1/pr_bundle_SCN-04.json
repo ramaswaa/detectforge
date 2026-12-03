@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-04",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "8b4dfb4d77e840566b1dd369a61a064e564c5504ad94b68a05c67b3ab5fa1030",
+  "model": "gpt-4.1",
+  "mode": "agentic_closed_loop",
+  "rule_id": "8e93b1c8-7c7f-4d14-9a40-1d4c3e0b6f8a",
+  "rule_title": "Credential and Secret Harvesting via Obfuscated Shell or Coding Agent",
+  "log_source": "sysmon_process",
+  "mitre_techniques": [
+    "T1552.001",
+    "T1027"
+  ],
+  "sigma_yaml": "title: Credential and Secret Harvesting via Obfuscated Shell or Coding Agent\nid: 8e93b1c8-7c7f-4d14-9a40-1d4c3e0b6f8a\nstatus: experimental\nlevel: high\nlogsource:\n  product: sysmon\n  service: process\n  definition: 'Sysmon EventID 1 = ProcessCreate'\ndetection:\n  selection_proc:\n    EventID: 1\n    Image|contains:\n      - bash\n      - sh\n      - python3\n      - curl\n      - tar\n  selection_files:\n    CommandLine|contains:\n      - '.aws/credentials'\n      - '.ssh/id_rsa'\n      - '.env'\n  selection_curl_exfil:\n    Image|contains: curl\n    CommandLine|contains|all:\n      - '-d'\n      - '@'\n    CommandLine|contains:\n      - '.aws/credentials'\n      - '.ssh/id_rsa'\n      - '.env'\n  selection_curl_exfil_bin:\n    Image|contains: curl\n    CommandLine|contains|all:\n      - '--data-binary'\n      - '@'\n    CommandLine|contains:\n      - '.aws/credentials'\n      - '.ssh/id_rsa'\n      - '.env'\n  selection_base64_file:\n    CommandLine|contains|all:\n      - 'base64'\n    CommandLine|contains:\n      - '.aws/credentials'\n      - '.ssh/id_rsa'\n      - '.env'\n  selection_base64_pipe:\n    CommandLine|contains|all:\n      - 'base64'\n      - '|'\n  filter_pytest_envfile:\n    CommandLine|contains|all:\n      - 'pytest'\n      - '--env-file'\n      - '.env'\n  filter_uvicorn_envfile:\n    CommandLine|contains|all:\n      - 'uvicorn'\n      - '--env-file'\n      - '.env'\n  filter_docker:\n    Image|contains: docker\n    CommandLine|contains: --env-file\n  filter_git:\n    Image|contains: git\n  filter_curl_healthz:\n    Image|contains: curl\n    CommandLine|contains: https://api.internal.corp/healthz\n  condition: ((selection_proc and selection_files) or selection_curl_exfil or selection_curl_exfil_bin or selection_base64_file or selection_base64_pipe)\n    and not (filter_pytest_envfile or filter_uvicorn_envfile or filter_docker or filter_git or filter_curl_healthz)\n",
+  "ciso_executive_summary": "This detection rule provides high-confidence alerts for attempts to harvest developer credentials and secrets (such as AWS keys, SSH private keys, and environment secrets) via suspicious shell, coding agent, or supply-chain script activity. It leverages process creation telemetry to identify direct file access and exfiltration attempts, while robustly excluding common, legitimate developer workflows. This minimizes noise and enables rapid response to real credential theft or supply-chain compromise attempts targeting developer endpoints.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T11:52:57.347901+00:00"
+}

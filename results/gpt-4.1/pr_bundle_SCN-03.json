@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-03",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "20839794f021bbdc9dfb48a35d3bef8afa6fe307a9df7349dcef91796d6e20e5",
+  "model": "gpt-4.1",
+  "mode": "agentic_closed_loop",
+  "rule_id": "7b5c6f1e-3b9f-4d3e-b7f5-1d8e8c9f9c1c",
+  "rule_title": "GitHub Actions Workflow Poisoning or Rogue Self-Hosted Runner Registration",
+  "log_source": "github_audit",
+  "mitre_techniques": [
+    "T1195.002",
+    "T1552.001"
+  ],
+  "sigma_yaml": "title: GitHub Actions Workflow Poisoning or Rogue Self-Hosted Runner Registration\nid: 7b5c6f1e-3b9f-4d3e-b7f5-1d8e8c9f9c1c\nstatus: experimental\nlevel: high\nlogsource:\n  product: github\n  service: audit\ndetection:\n  selection_push_workflow:\n    action: \"git.push\"\n    workflow_path|startswith: \".github/workflows/\"\n    actor_is_bot: false\n    token_type:\n      - \"classic_pat\"\n      - \"fine_grained_pat\"\n      - \"oauth_app\"\n  filter_push_legit_sso:\n    action: \"git.push\"\n    workflow_path|startswith: \".github/workflows/\"\n    token_type: \"sso_session\"\n  selection_runner_all:\n    action: \"org.register_self_hosted_runner\"\n  filter_runner_legit_bot:\n    action: \"org.register_self_hosted_runner\"\n    actor_is_bot: true\n    runner_labels|contains: \"corp-managed\"\n  condition: >\n    (selection_push_workflow and not filter_push_legit_sso)\n    or\n    (selection_runner_all and not filter_runner_legit_bot)\n",
+  "ciso_executive_summary": "This detection rule safeguards GitHub-based CI/CD pipelines against two prevalent supply-chain attack vectors: malicious workflow file modifications by compromised developer credentials and unauthorized registration of self-hosted runners. By tightly scoping to non-SSO, non-bot, and non-corporate-labeled events, the rule provides high-fidelity alerting on activities most likely to result in cloud credential theft or code execution risks, while minimizing alert fatigue from routine automated or SSO-authenticated operations. This enhances the organization's ability to detect and respond to advanced CI/CD compromise attempts without impeding legitimate developer productivity.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T11:52:57.347763+00:00"
+}

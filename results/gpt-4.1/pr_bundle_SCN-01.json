@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-01",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "c747c57989c3b80c6e48e97f41c186005189ecf8b59fb3cbcee28c3815337872",
+  "model": "gpt-4.1",
+  "mode": "agentic_closed_loop",
+  "rule_id": "SCN-01-LAMBDA-PASSROLE-PRIVESC",
+  "rule_title": "AWS Lambda Creation or Code Update with Role Binding Outside Approved CI/CD Pipeline",
+  "log_source": "cloudtrail",
+  "mitre_techniques": [
+    "T1098",
+    "T1078.004"
+  ],
+  "sigma_yaml": "title: AWS Lambda Creation or Code Update with Role Binding Outside Approved CI/CD Pipeline\nid: SCN-01-LAMBDA-PASSROLE-PRIVESC\nstatus: experimental\nlevel: high\nlogsource:\n  product: aws\n  service: cloudtrail\n\ndetection:\n  selection_lambda_role_binding:\n    eventSource: \"lambda.amazonaws.com\"\n    eventName:\n      - \"CreateFunction20150331\"\n      - \"CreateFunction20150331v2\"\n      - \"UpdateFunctionCode20150331v2\"\n    requestParameters.roleArn|re: \".+\"\n    errorCode: \"\"\n  filter_legit_cicd:\n    userIdentity.arn|startswith: \"arn:aws:sts::123456789012:assumed-role/github-actions-terraform-deploy/\"\n    sourceIPAddress: \"198.51.100.10\"\n  condition: selection_lambda_role_binding and not filter_legit_cicd\n",
+  "ciso_executive_summary": "This detection rule provides strong coverage against AWS privilege escalation techniques where attackers attempt to bind IAM roles to Lambda functions via PassRole outside the sanctioned CI/CD process. By strictly enforcing that only the corporate deployment pipeline (from a specific role and IP) may perform these actions, the rule sharply reduces the risk of unauthorized Lambda backdoors or privilege escalation. No production noise is expected, and all known attack variants are detected. However, compromise of the CI/CD pipeline itself would not be detected by this rule.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T11:52:57.346748+00:00"
+}

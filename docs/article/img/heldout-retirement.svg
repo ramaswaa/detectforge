@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 380" width="940" height="380" role="img" aria-label="Held-out sets v2 to v5: v2 promoted to dev, v3 and v4 stamped retired, v5 is current">
+  <defs>
+    <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="11"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9" fill="none" stroke="#1f4fa3" stroke-width="2"/></marker>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>
+    <style>
+      .t{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:15px;fill:#222}
+      .b{font-weight:700;font-size:22px}
+      .s{font-size:12.5px;fill:#555}
+      .hand{font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive;font-size:17px;fill:#1f4fa3}
+      .folder{fill:#fff;stroke:#222;stroke-width:2.2;filter:url(#wobble)}
+      .stamp{font-family:Impact,"Arial Black",sans-serif;font-size:24px;letter-spacing:2px}
+      .note{fill:none;stroke:#1f4fa3;stroke-width:1.6;marker-end:url(#blue)}
+    </style>
+  </defs>
+  <rect width="940" height="380" fill="#fffdf6"/>
+  <text class="hand" x="30" y="40" style="font-size:22px">The exam can only be taken once.</text>
+
+  <!-- shelf -->
+  <path d="M40,262 L900,262" stroke="#7c5a3a" stroke-width="6" stroke-linecap="round" style="filter:url(#wobble)"/>
+
+  <!-- v2 -->
+  <g>
+    <path class="folder" d="M70,120 L120,120 L132,108 L220,108 L220,255 L70,255 Z"/>
+    <text class="t b" x="145" y="170" text-anchor="middle">v2</text>
+    <text class="t s" x="145" y="195" text-anchor="middle">misses analysed</text>
+    <animate attributeName="opacity" values="1;1;0.4;0.4;1" keyTimes="0;0.1;0.14;0.9;1" dur="8s" repeatCount="indefinite"/>
+  </g>
+  <g transform="rotate(-14 145 225)" opacity="0">
+    <rect x="70" y="205" width="150" height="38" rx="4" fill="#fffdf6" stroke="#15803d" stroke-width="3"/>
+    <text class="stamp" x="145" y="234" text-anchor="middle" fill="#15803d">→ DEV</text>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.12;0.14;0.9;1" dur="8s" repeatCount="indefinite"/>
+  </g>
+  <text class="t" x="145" y="300" text-anchor="middle" style="font-weight:700;fill:#15803d">now practice (dev) data</text>
+
+  <!-- v3 -->
+  <path class="folder" d="M290,120 L340,120 L352,108 L440,108 L440,255 L290,255 Z"/>
+  <text class="t b" x="365" y="170" text-anchor="middle">v3</text>
+  <text class="t s" x="365" y="195" text-anchor="middle">3 items were unfair</text>
+  <g transform="rotate(-14 365 225)" opacity="0">
+    <rect x="300" y="205" width="130" height="38" rx="4" fill="none" stroke="#b91c1c" stroke-width="3"/>
+    <text class="stamp" x="365" y="234" text-anchor="middle" fill="#b91c1c">RETIRED</text>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.3;0.32;0.9;1" dur="8s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- v4 -->
+  <path class="folder" d="M510,120 L560,120 L572,108 L660,108 L660,255 L510,255 Z"/>
+  <text class="t b" x="585" y="170" text-anchor="middle">v4</text>
+  <text class="t s" x="585" y="195" text-anchor="middle">graded the benchmark</text>
+  <g transform="rotate(-14 585 225)" opacity="0">
+    <rect x="520" y="205" width="130" height="38" rx="4" fill="none" stroke="#b91c1c" stroke-width="3"/>
+    <text class="stamp" x="585" y="234" text-anchor="middle" fill="#b91c1c">RETIRED</text>
+    <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.52;0.9;1" dur="8s" repeatCount="indefinite"/>
+  </g>
+
+  <!-- v5 -->
+  <rect x="722" y="100" width="166" height="163" rx="10" fill="none" stroke="#15803d" stroke-width="3">
+    <animate attributeName="opacity" values="0.2;1;0.2" dur="2s" repeatCount="indefinite"/>
+  </rect>
+  <path class="folder" d="M730,120 L780,120 L792,108 L880,108 L880,255 L730,255 Z"/>
+  <text class="t b" x="805" y="170" text-anchor="middle">v5</text>
+  <text class="t s" x="805" y="195" text-anchor="middle">written before any</text>
+  <text class="t s" x="805" y="212" text-anchor="middle">rule was graded on it</text>
+  <text class="t" x="805" y="300" text-anchor="middle" style="font-weight:700;fill:#15803d">CURRENT</text>
+
+  <text class="hand" x="270" y="310">looked at the misses? then it's</text>
+  <text class="hand" x="270" y="332">a study guide, not an exam</text>
+  <path class="note" d="M520,312 C560,300 575,285 585,268"/>
+</svg>

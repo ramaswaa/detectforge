@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-05",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "0203ff5eeecafe34e27f0ac1c9076f875d4ad658c839e8dd3a07a28b3d862c97",
+  "model": "gpt-4.1-mini",
+  "mode": "agentic_closed_loop",
+  "rule_id": "SCN-05-001",
+  "rule_title": "AWS CloudTrail Tampering and KMS Key Policy Backdoor Detection",
+  "log_source": "cloudtrail",
+  "mitre_techniques": [
+    "T1685.002",
+    "T1098"
+  ],
+  "sigma_yaml": "title: AWS CloudTrail Tampering and KMS Key Policy Backdoor Detection\nid: SCN-05-001\nstatus: experimental\nlevel: critical\nlogsource:\n  product: aws\n  service: cloudtrail\n\ndetection:\n  selection_logging_tampering:\n    eventSource: cloudtrail.amazonaws.com\n    eventName:\n      - StopLogging\n      - DeleteTrail\n      - UpdateTrail\n\n  selection_kms_policy_putkeypolicy_suspicious_principal:\n    eventSource: kms.amazonaws.com\n    eventName: PutKeyPolicy\n    # Detect any principal not in trusted account or wildcard '*'\n    requestParameters.policy|re: '\"Principal\"\\s*:\\s*\\{[^}]*\"AWS\"\\s*:\\s*\"((?!arn:aws:iam::123456789012)[^\\\"]+|\\*)\"'\n\n  selection_kms_creatgrant_suspicious_grantee:\n    eventSource: kms.amazonaws.com\n    eventName: CreateGrant\n    requestParameters.granteePrincipal|re: '^(arn:aws:iam::(?!123456789012)[0-9]{12}:|\\*)'\n\n  selection_kms_admin_identity:\n    userIdentity.arn|startswith: arn:aws:sts::123456789012:assumed-role/security-kms-admin/\n\n  filter_legitimate_kms_decrypt:\n    eventSource: kms.amazonaws.com\n    eventName: Decrypt\n\n  filter_legitimate_cloudtrail_lookupevents:\n    eventSource: cloudtrail.amazonaws.com\n    eventName: LookupEvents\n\n  condition: (selection_logging_tampering or ((selection_kms_policy_putkeypolicy_suspicious_principal or selection_kms_creatgrant_suspicious_grantee) and not selection_kms_admin_identity)) and not (filter_legitimate_kms_decrypt or filter_legitimate_cloudtrail_lookupevents)\n",
+  "ciso_executive_summary": "This detection rule identifies attempts by ransomware or extortion actors to disable AWS CloudTrail logging and surreptitiously modify KMS key policies or grants to enable unauthorized decryption or encryption capabilities. By alerting on these critical activities, security teams can rapidly respond to attempts to blind logging and maintain control over cryptographic keys, reducing risk of data exfiltration or ransom demands.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T12:38:38.013302+00:00"
+}

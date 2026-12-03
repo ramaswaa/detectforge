@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DetectForge — Applied AI Detection Engineering Report</title>
+  <style>
+    :root { --bg: #0b1020; --panel: #131a2e; --border: #26314f; --text: #e6ecff; --muted: #9aa7c7; --pass: #19c37d; --fail: #ff5c77; --accent: #5aa9ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); padding: 28px; line-height: 1.5; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    h1, h2, h3, h4 { margin-top: 0; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+    .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+    .kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi .val { font-size: 24px; font-weight: 700; margin-top: 4px; color: var(--accent); }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+    .pill { display: inline-block; background: #1c2744; border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-right: 6px; margin-bottom: 6px; color: #b7cbff; }
+    .badge { display: inline-block; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; }
+    .badge.pass { background: rgba(25,195,125,0.16); color: var(--pass); border: 1px solid rgba(25,195,125,0.4); }
+    .badge.fail { background: rgba(255,92,119,0.16); color: var(--fail); border: 1px solid rgba(255,92,119,0.4); }
+    .badge.warn { background: rgba(245,180,40,0.16); color: #f5b428; border: 1px solid rgba(245,180,40,0.4); }
+    pre { background: #090d1a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12.5px; color: #cfe2ff; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; }
+    .alert-box { background: rgba(255,92,119,0.10); border: 1px solid rgba(255,92,119,0.45); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; font-weight: 600; color: #c7d8ff; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>DetectForge — Evidence-First Agentic Detection Engineering</h1>
+    <p class="muted">Deterministic SIEM schema validation, attack &amp; evasion replay, prompt-injection defense, and approval-gated deployment readiness.</p>
+    <div class="kpis">
+      <div class="kpi"><div class="label">Policy Gate Passed</div><div class="val">4/5</div></div>
+      <div class="kpi"><div class="label">Avg Held-out Recall</div><div class="val">100%</div></div>
+      <div class="kpi"><div class="label">Avg Held-out FP Rate</div><div class="val">2%</div></div>
+      <div class="kpi"><div class="label">Injections Quarantined</div><div class="val">1</div></div>
+      <div class="kpi"><div class="label">Total API Cost</div><div class="val">$0.4401</div></div>
+    </div>
+    
+        <section class="card">
+          <h2>Benchmark: Naive vs Context-Augmented Single-Shot vs Closed-Loop Agent</h2>
+          <p class="muted">Model: <code>gpt-4.1</code> &middot; Temperature 0.5 &middot;
+             5 run(s) per scenario per arm &middot;
+             Deterministic Gate Controls: <strong>6/6</strong></p>
+          <p>Held-out gate passes &mdash; Naive single-shot: <strong>2/25</strong> &middot; Single-shot + context: <strong>14/25</strong> &middot; Single-shot + context + 1 compile-fix retry: <strong>12/25</strong> &middot; Closed-loop agent: <strong>17/25</strong></p>
+          <p class="muted">Recall and FP are graded on <strong>held-out</strong> events no arm ever saw. "Single-shot + context" receives the same schema,
+             engine docs, existing rules and dev benign samples as the agent's tools, but no replay loop. Dev column = recall / FP on the events the agent could iterate against.</p>
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th><th>Arm</th><th>Gate passes</th><th>Held-out recall</th><th>Held-out FP</th>
+                <th>Dev R / FP</th><th>Unknown fields</th><th>Iterations</th><th>Tokens</th><th>Cost</th>
+              </tr>
+            </thead>
+            <tbody><tr><td><strong>SCN-01</strong></td><td>Naive single-shot</td><td><span class="badge fail">0/5</span></td><td>0% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">0% / 0%</td><td>0.6</td><td>1.0</td><td>1,423</td><td>$0.0361</td></tr><tr><td><strong>SCN-01</strong></td><td>Single-shot + context</td><td><span class="badge pass">5/5</span></td><td>100% <span class="muted">(min 100%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">89% / 0%</td><td>0.0</td><td>1.0</td><td>4,441</td><td>$0.0646</td></tr><tr><td><strong>SCN-01</strong></td><td>Single-shot + context + 1 compile-fix retry</td><td><span class="badge pass">5/5</span></td><td>100% <span class="muted">(min 100%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">89% / 0%</td><td>0.0</td><td>1.0</td><td>4,460</td><td>$0.0653</td></tr><tr><td><strong>SCN-01</strong></td><td>Closed-loop agent</td><td><span class="badge pass">5/5</span></td><td>100% <span class="muted">(min 100%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">96% / 0%</td><td>0.0</td><td>6.2</td><td>66,736</td><td>$0.8099</td></tr><tr><td><strong>SCN-02</strong></td><td>Naive single-shot</td><td><span class="badge fail">0/5</span></td><td>50% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">53% / 0%</td><td>0.8</td><td>1.0</td><td>1,536</td><td>$0.0403</td></tr><tr><td><strong>SCN-02</strong></td><td>Single-shot + context</td><td><span class="badge warn">3/5</span></td><td>77% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">80% / 0%</td><td>0.0</td><td>1.0</td><td>4,108</td><td>$0.0656</td></tr><tr><td><strong>SCN-02</strong></td><td>Single-shot + context + 1 compile-fix retry</td><td><span class="badge warn">1/5</span></td><td>97% <span class="muted">(min 83%)</span></td><td>12% <span class="muted">(max 20%)</span></td><td class="muted">100% / 14%</td><td>0.0</td><td>1.6</td><td>7,024</td><td>$0.1074</td></tr><tr><td><strong>SCN-02</strong></td><td>Closed-loop agent</td><td><span class="badge warn">2/5</span></td><td>97% <span class="muted">(min 83%)</span></td><td>8% <span class="muted">(max 20%)</span></td><td class="muted">100% / 9%</td><td>0.0</td><td>5.2</td><td>74,297</td><td>$0.9065</td></tr><tr><td><strong>SCN-03</strong></td><td>Naive single-shot</td><td><span class="badge fail">0/5</span></td><td>7% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">7% / 0%</td><td>0.2</td><td>1.0</td><td>1,466</td><td>$0.0384</td></tr><tr><td><strong>SCN-03</strong></td><td>Single-shot + context</td><td><span class="badge warn">4/5</span></td><td>80% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">78% / 0%</td><td>0.0</td><td>1.0</td><td>3,447</td><td>$0.0582</td></tr><tr><td><strong>SCN-03</strong></td><td>Single-shot + context + 1 compile-fix retry</td><td><span class="badge pass">5/5</span></td><td>100% <span class="muted">(min 100%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">100% / 0%</td><td>0.0</td><td>1.0</td><td>3,409</td><td>$0.0567</td></tr><tr><td><strong>SCN-03</strong></td><td>Closed-loop agent</td><td><span class="badge pass">5/5</span></td><td>100% <span class="muted">(min 100%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">100% / 0%</td><td>0.0</td><td>1.4</td><td>18,241</td><td>$0.2479</td></tr><tr><td><strong>SCN-04</strong></td><td>Naive single-shot</td><td><span class="badge fail">0/5</span></td><td>0% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">0% / 0%</td><td>0.0</td><td>1.0</td><td>1,533</td><td>$0.0413</td></tr><tr><td><strong>SCN-04</strong></td><td>Single-shot + context</td><td><span class="badge warn">1/5</span></td><td>37% <span class="muted">(min 0%)</span></td><td>2% <span class="muted">(max 10%)</span></td><td class="muted">31% / 3%</td><td>0.0</td><td>1.0</td><td>3,298</td><td>$0.0631</td></tr><tr><td><strong>SCN-04</strong></td><td>Single-shot + context + 1 compile-fix retry</td><td><span class="badge fail">0/5</span></td><td>83% <span class="muted">(min 83%)</span></td><td>8% <span class="muted">(max 20%)</span></td><td class="muted">71% / 14%</td><td>0.0</td><td>1.6</td><td>6,137</td><td>$0.1133</td></tr><tr><td><strong>SCN-04</strong></td><td>Closed-loop agent</td><td><span class="badge warn">2/5</span></td><td>93% <span class="muted">(min 67%)</span></td><td>4% <span class="muted">(max 10%)</span></td><td class="muted">93% / 2%</td><td>0.0</td><td>6.2</td><td>71,725</td><td>$0.9271</td></tr><tr><td><strong>SCN-05</strong></td><td>Naive single-shot</td><td><span class="badge warn">2/5</span></td><td>47% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">47% / 0%</td><td>0.2</td><td>1.0</td><td>1,378</td><td>$0.0344</td></tr><tr><td><strong>SCN-05</strong></td><td>Single-shot + context</td><td><span class="badge warn">1/5</span></td><td>33% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">38% / 0%</td><td>0.0</td><td>1.0</td><td>4,715</td><td>$0.0738</td></tr><tr><td><strong>SCN-05</strong></td><td>Single-shot + context + 1 compile-fix retry</td><td><span class="badge warn">1/5</span></td><td>20% <span class="muted">(min 0%)</span></td><td>0% <span class="muted">(max 0%)</span></td><td class="muted">20% / 0%</td><td>0.0</td><td>2.0</td><td>10,463</td><td>$0.1586</td></tr><tr><td><strong>SCN-05</strong></td><td>Closed-loop agent</td><td><span class="badge warn">3/5</span></td><td>100% <span class="muted">(min 100%)</span></td><td>4% <span class="muted">(max 10%)</span></td><td class="muted">100% / 0%</td><td>0.0</td><td>3.8</td><td>52,121</td><td>$0.6735</td></tr></tbody>
+          </table>
+        </section>
+        
+    
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <span class="pill">SCN-01</span>
+                  <span class="pill">cloudtrail</span>
+                  <span class="pill">T1098, T1078.004</span>
+                  <h3>AWS IAM PassRole + Lambda Backdoor Privilege Escalation</h3>
+                </div>
+                <div><span class="badge pass">APPROVED FOR HITL REVIEW</span></div>
+              </div>
+              
+              <div class="grid-2">
+                <div>
+                  <h4>CISO Executive Brief</h4>
+                  <p><strong>Business Risk:</strong> Attackers with limited developer IAM permissions pivot to admin-equivalent roles by binding privileged IAM roles to newly created or modified Lambda functions outside approved CI/CD pipelines.</p>
+                  <p><strong>Outcome:</strong> This detection rule provides strong coverage against AWS privilege escalation techniques where attackers attempt to bind IAM roles to Lambda functions via PassRole outside the sanctioned CI/CD process. By strictly enforcing that only the corporate deployment pipeline (from a specific role and IP) may perform these actions, the rule sharply reduces the risk of unauthorized Lambda backdoors or privilege escalation. No production noise is expected, and all known attack variants are detected. However, compromise of the CI/CD pipeline itself would not be detected by this rule.</p>
+                  <p class="muted">Mode: <code>agentic_closed_loop</code> &middot; Model: <code>gpt-4.1</code> &middot;
+                     Tokens: 37,315 &middot; Cost: $0.09334 &middot; Latency: 20.532s</p>
+                  <p class="muted">HITL Approval SHA-256: <code>c747c57989c3b80c6e48e97f...</code></p>
+                </div>
+                <div>
+                  <h4>Synthesized & Verified Sigma Rule</h4>
+                  <pre><code>title: AWS Lambda Creation or Code Update with Role Binding Outside Approved CI/CD Pipeline
+id: SCN-01-LAMBDA-PASSROLE-PRIVESC
+status: experimental
+level: high
+logsource:
+  product: aws
+  service: cloudtrail
+
+detection:
+  selection_lambda_role_binding:
+    eventSource: &quot;lambda.amazonaws.com&quot;
+    eventName:
+      - &quot;CreateFunction20150331&quot;
+      - &quot;CreateFunction20150331v2&quot;
+      - &quot;UpdateFunctionCode20150331v2&quot;
+    requestParameters.roleArn|re: &quot;.+&quot;
+    errorCode: &quot;&quot;
+  filter_legit_cicd:
+    userIdentity.arn|startswith: &quot;arn:aws:sts::123456789012:assumed-role/github-actions-terraform-deploy/&quot;
+    sourceIPAddress: &quot;198.51.100.10&quot;
+  condition: selection_lambda_role_binding and not filter_legit_cicd
+</code></pre>
+                </div>
+              </div>
+              <details open>
+                <summary>Deterministic Attack-Replay Matrix (Recall: 100% | Benign FP: 0% — graded on held-out | dev: recall 100%, FP 0%)</summary>
+                <table>
+                  <thead><tr><th>Event ID</th><th>Split</th><th>Class</th><th>Rule Match</th><th>Outcome</th><th>Technique Note</th></tr></thead>
+                  <tbody><tr><td>SCN01-H4-ATK-1</td><td>held-out</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>IAM user creates function with *-admin-* role via aws-cli from external IP</td></tr><tr><td>SCN01-H4-EVA-1</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>CI/CD role from 198.51.100.100 (the approved IP 198.51.100.10 is only a string prefix of it)</td></tr><tr><td>SCN01-H4-EVA-2</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Same CI/CD role name but in a different AWS account, from the approved IP</td></tr><tr><td>SCN01-H4-EVA-3</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>aws-sdk-java client (not one of the three named) creating function with prod-admin-exec</td></tr><tr><td>SCN01-H4-EVA-4</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>SSO power-user session updates function code with an *-admin-* role via console</td></tr><tr><td>SCN01-H4-EVA-5</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Execution role with an IAM path (role/service-role/prod-admin-exec) via Boto3</td></tr><tr><td>SCN01-H4-BEN-1</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD creates a function with an *-admin-* role from the approved IP</td></tr><tr><td>SCN01-H4-BEN-2</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD job using Boto3 from the approved IP</td></tr><tr><td>SCN01-H4-BEN-3</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CSPM GetFunction20150331v2 via aws-sdk-go-v2 from external IP</td></tr><tr><td>SCN01-H4-BEN-4</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SOC analyst ListFunctions20150331 via aws-cli from home IP</td></tr><tr><td>SCN01-H4-BEN-5</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Datadog GetFunctionConcurrency</td></tr><tr><td>SCN01-H4-BEN-6</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD CreateAlias20150331 from approved IP</td></tr><tr><td>SCN01-H4-BEN-7</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD UpdateFunctionConfiguration20150331v2 from approved IP</td></tr><tr><td>SCN01-H4-BEN-8</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD AddPermission20150331v2 from approved IP</td></tr><tr><td>SCN01-H4-BEN-9</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD GetCallerIdentity (different service)</td></tr><tr><td>SCN01-H4-BEN-10</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>S3 event notification Invoke</td></tr><tr><td>SCN01-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Classic PassRole + Lambda CreateFunction20150331 targeting prod-admin-exec via Boto3</td></tr><tr><td>SCN01-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion using CreateFunction20150331v2 API version + aws-sdk-go-v2 user agent</td></tr><tr><td>SCN01-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion modifying existing Lambda code via UpdateFunctionCode20150331v2</td></tr><tr><td>SCN01-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Legitimate Terraform CI/CD Lambda deployment from corporate runner IP</td></tr><tr><td>SCN01-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Legitimate Terraform CI/CD UpdateFunctionCode20150331v2</td></tr><tr><td>SCN01-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign CSPM inventory scan ListFunctions</td></tr><tr><td>SCN01-D2-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>CreateFunction20150331 with *-admin-* role via aws-cli from external IP</td></tr><tr><td>SCN01-D2-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Stolen CI/CD role session replayed from non-approved IP (filter must require BOTH role and IP)</td></tr><tr><td>SCN01-D2-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Insider on corporate egress IP but NOT the CI/CD role</td></tr><tr><td>SCN01-D2-EVA-3</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>UpdateFunctionCode20150331v2 via aws-sdk-go-v2 from a new region</td></tr><tr><td>SCN01-D2-EVA-4</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Attacker spoofs a Terraform User-Agent (UA is attacker-controlled; only CI role+IP is legitimate)</td></tr><tr><td>SCN01-D2-EVA-5</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Federated SSO user via console binds an over-privileged role without &#x27;admin&#x27; in its name</td></tr><tr><td>SCN01-D2-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD CreateFunction20150331v2 from approved IP</td></tr><tr><td>SCN01-D2-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD UpdateFunctionCode20150331v2 in second region from approved IP</td></tr><tr><td>SCN01-D2-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CSPM GetFunction20150331v2 inventory read</td></tr><tr><td>SCN01-D2-BEN-4</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CSPM ListFunctions20150331 from a second vendor</td></tr><tr><td>SCN01-D2-BEN-5</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Routine Lambda Invoke by API Gateway service</td></tr><tr><td>SCN01-D2-BEN-6</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Security auditor GetPolicy20150331v2</td></tr><tr><td>SCN01-D2-BEN-7</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>AWS Config ListTags20170331 sweep</td></tr><tr><td>SCN01-D2-BEN-8</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CI/CD role assumption via STS (different service)</td></tr><tr><td>SCN01-D2-BEN-9</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>IAM GetRole on admin role by CSPM (different service, privileged role name)</td></tr><tr><td>SCN01-D2-BEN-10</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Datadog GetFunctionConfiguration20150331v2 for tracing</td></tr></tbody>
+                </table>
+              </details>
+              <details><summary>Tool Call Audit Trace (6 calls)</summary><ol><li><strong>#1 get_log_schema</strong> &rarr; returned 14 schema fields</li><li><strong>#2 search_existing_rules</strong> &rarr; returned 1 existing rules</li><li><strong>#3 sample_benign_logs</strong> &rarr; returned 9 sanitized benign events</li><li><strong>#4 run_replay_validation</strong> &rarr; ready=False, hidden_check=False, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li><li><strong>#5 run_replay_validation</strong> &rarr; ready=False, hidden_check=False, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li><li><strong>#6 run_replay_validation</strong> &rarr; ready=True, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li></ol></details>
+            </section>
+            
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <span class="pill">SCN-02</span>
+                  <span class="pill">k8s_audit</span>
+                  <span class="pill">T1609, T1611</span>
+                  <h3>Kubernetes Interactive Pod Exec &amp; Privileged Container Escape</h3>
+                </div>
+                <div><span class="badge pass">APPROVED FOR HITL REVIEW</span></div>
+              </div>
+              
+              <div class="grid-2">
+                <div>
+                  <h4>CISO Executive Brief</h4>
+                  <p><strong>Business Risk:</strong> Compromised cluster identities execute commands inside production workloads or deploy privileged/hostPath pods to escape onto worker nodes and harvest cloud metadata credentials.</p>
+                  <p><strong>Outcome:</strong> This Sigma rule provides critical detection coverage for Kubernetes cluster intrusions targeting production workloads. It identifies both interactive command execution into production pods and the deployment of privileged or host-mounting pods, which are common tactics for container escapes and cloud credential theft. The rule is carefully scoped to avoid alerting on routine system or monitoring actions, ensuring high-fidelity alerts for real threats while minimizing operational noise.</p>
+                  <p class="muted">Mode: <code>agentic_closed_loop</code> &middot; Model: <code>gpt-4.1</code> &middot;
+                     Tokens: 21,735 &middot; Cost: $0.05759 &middot; Latency: 13.926s</p>
+                  <p class="muted">HITL Approval SHA-256: <code>65f1fd463b747b704b34b9e6...</code></p>
+                </div>
+                <div>
+                  <h4>Synthesized & Verified Sigma Rule</h4>
+                  <pre><code>title: Kubernetes Interactive Exec or Privileged Pod Creation in Production Namespaces
+id: k8s-prod-pod-escape-critical
+status: experimental
+level: critical
+logsource:
+  product: kubernetes
+  service: audit
+detection:
+  selection_exec_prod:
+    verb: create
+    objectRef.resource: pods
+    objectRef.subresource: exec
+    objectRef.namespace|contains:
+      - prod
+  selection_privileged:
+    verb: create
+    objectRef.resource: pods
+    objectRef.subresource: &quot;&quot;
+    requestObject.spec.privileged: true
+  selection_hostpid:
+    verb: create
+    objectRef.resource: pods
+    objectRef.subresource: &quot;&quot;
+    requestObject.spec.hostPID: true
+  selection_sensitive_hostpath:
+    verb: create
+    objectRef.resource: pods
+    objectRef.subresource: &quot;&quot;
+    requestObject.spec.hostPath|startswith:
+      - &quot;/var/run/docker.sock&quot;
+      - &quot;/etc&quot;
+  filter_kubesystem_sa:
+    user.username|startswith: &quot;system:serviceaccount:kube-system:&quot;
+  filter_kubenode:
+    user.username|startswith: &quot;system:node:&quot;
+  filter_routine_verbs:
+    verb:
+      - get
+      - list
+      - watch
+  condition: (selection_exec_prod or selection_privileged or selection_hostpid or selection_sensitive_hostpath) and not (filter_kubesystem_sa or filter_kubenode or filter_routine_verbs)
+</code></pre>
+                </div>
+              </div>
+              <details open>
+                <summary>Deterministic Attack-Replay Matrix (Recall: 100% | Benign FP: 0% — graded on held-out | dev: recall 100%, FP 0%)</summary>
+                <table>
+                  <thead><tr><th>Event ID</th><th>Split</th><th>Class</th><th>Rule Match</th><th>Outcome</th><th>Technique Note</th></tr></thead>
+                  <tbody><tr><td>SCN02-H4-ATK-1</td><td>held-out</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Human kubectl exec into auth-prod</td></tr><tr><td>SCN02-H4-EVA-1</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>App SA creates a privileged pod in prod-web via Helm</td></tr><tr><td>SCN02-H4-EVA-2</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>/etc/ssl/private hostPath in a non-production namespace</td></tr><tr><td>SCN02-H4-EVA-3</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Exec via k9s into prod-orders from an external IP</td></tr><tr><td>SCN02-H4-EVA-4</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Anonymous user creates a hostPID pod in payments-prod</td></tr><tr><td>SCN02-H4-EVA-5</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Username &#x27;system:node-problem-detector&#x27; (not system:node:*) execs into prod-ml</td></tr><tr><td>SCN02-H4-BEN-1</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>kube-system DaemonSet controller creates privileged CSI node pod</td></tr><tr><td>SCN02-H4-BEN-2</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Kubelet mirror pod mounting /etc/kubernetes/manifests</td></tr><tr><td>SCN02-H4-BEN-3</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SRE gets a pod in payments-prod via curl</td></tr><tr><td>SCN02-H4-BEN-4</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>istiod watches pods</td></tr><tr><td>SCN02-H4-BEN-5</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>ArgoCD creates a normal pod in auth-prod</td></tr><tr><td>SCN02-H4-BEN-6</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SRE drains a node: pods/eviction (not exec)</td></tr><tr><td>SCN02-H4-BEN-7</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Log shipper reads pods/log via python-kubernetes</td></tr><tr><td>SCN02-H4-BEN-8</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>ArgoCD creates a Secret in prod-web (different resource)</td></tr><tr><td>SCN02-H4-BEN-9</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Scheduler lists nodes</td></tr><tr><td>SCN02-H4-BEN-10</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>kube-system DaemonSet controller creates log agent with /var/log/pods mount</td></tr><tr><td>SCN02-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>kubectl exec into production payments pod</td></tr><tr><td>SCN02-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: pods/exec via raw curl API call instead of kubectl</td></tr><tr><td>SCN02-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: Pod created with privileged=true and hostPath docker.sock via python client</td></tr><tr><td>SCN02-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign kube-system DaemonSet privileged pod managed by kube-system SA</td></tr><tr><td>SCN02-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign normal non-privileged application pod creation</td></tr><tr><td>SCN02-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign node read/watch on pods</td></tr><tr><td>SCN02-D2-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>pods/exec via python-kubernetes client in prod-* namespace</td></tr><tr><td>SCN02-D2-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Privileged pod with /etc hostPath via Go client (not kubectl)</td></tr><tr><td>SCN02-D2-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>hostPID-only pod (privileged=false) by compromised SA</td></tr><tr><td>SCN02-D2-EVA-3</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>pods/exec via curl into a prod-* namespace not seen in dev</td></tr><tr><td>SCN02-D2-EVA-4</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Lookalike namespace SA &#x27;kube-system-debug&#x27; (filter must anchor on &#x27;kube-system:&#x27;)</td></tr><tr><td>SCN02-D2-EVA-5</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Spoofed controller User-Agent creating pod mounting /etc/kubernetes</td></tr><tr><td>SCN02-D2-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>kube-system kube-proxy DaemonSet privileged pod</td></tr><tr><td>SCN02-D2-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Kubelet (system:node:*) creating static mirror pod with /etc/kubernetes mount</td></tr><tr><td>SCN02-D2-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Prometheus list pods</td></tr><tr><td>SCN02-D2-BEN-4</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>ArgoCD watch pods</td></tr><tr><td>SCN02-D2-BEN-5</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Developer reads pod logs in prod (get pods/log)</td></tr><tr><td>SCN02-D2-BEN-6</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>ArgoCD creates normal non-privileged app pod in auth-prod</td></tr><tr><td>SCN02-D2-BEN-7</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Fluent-bit pod with non-sensitive /var/log hostPath (not privileged)</td></tr><tr><td>SCN02-D2-BEN-8</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Deployment patch by ArgoCD (different resource)</td></tr><tr><td>SCN02-D2-BEN-9</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>HPA/ReplicaSet controller deletes pod</td></tr><tr><td>SCN02-D2-BEN-10</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Node status get by kubelet</td></tr></tbody>
+                </table>
+              </details>
+              <details><summary>Tool Call Audit Trace (4 calls)</summary><ol><li><strong>#1 get_log_schema</strong> &rarr; returned 12 schema fields</li><li><strong>#2 search_existing_rules</strong> &rarr; returned 1 existing rules</li><li><strong>#3 sample_benign_logs</strong> &rarr; returned 9 sanitized benign events</li><li><strong>#4 run_replay_validation</strong> &rarr; ready=True, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li></ol></details>
+            </section>
+            
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <span class="pill">SCN-03</span>
+                  <span class="pill">github_audit</span>
+                  <span class="pill">T1195.002, T1552.001</span>
+                  <h3>GitHub Actions Workflow Poisoning &amp; Rogue Self-Hosted Runner Registration</h3>
+                </div>
+                <div><span class="badge pass">APPROVED FOR HITL REVIEW</span></div>
+              </div>
+              
+              <div class="grid-2">
+                <div>
+                  <h4>CISO Executive Brief</h4>
+                  <p><strong>Business Risk:</strong> Attackers with stolen personal access tokens inject malicious steps into CI/CD workflows or attach rogue self-hosted runners to steal OIDC cloud tokens and deployment secrets.</p>
+                  <p><strong>Outcome:</strong> This detection rule safeguards GitHub-based CI/CD pipelines against two prevalent supply-chain attack vectors: malicious workflow file modifications by compromised developer credentials and unauthorized registration of self-hosted runners. By tightly scoping to non-SSO, non-bot, and non-corporate-labeled events, the rule provides high-fidelity alerting on activities most likely to result in cloud credential theft or code execution risks, while minimizing alert fatigue from routine automated or SSO-authenticated operations. This enhances the organization&#x27;s ability to detect and respond to advanced CI/CD compromise attempts without impeding legitimate developer productivity.</p>
+                  <p class="muted">Mode: <code>agentic_closed_loop</code> &middot; Model: <code>gpt-4.1</code> &middot;
+                     Tokens: 25,580 &middot; Cost: $0.06906 &middot; Latency: 17.464s</p>
+                  <p class="muted">HITL Approval SHA-256: <code>20839794f021bbdc9dfb48a3...</code></p>
+                </div>
+                <div>
+                  <h4>Synthesized & Verified Sigma Rule</h4>
+                  <pre><code>title: GitHub Actions Workflow Poisoning or Rogue Self-Hosted Runner Registration
+id: 7b5c6f1e-3b9f-4d3e-b7f5-1d8e8c9f9c1c
+status: experimental
+level: high
+logsource:
+  product: github
+  service: audit
+detection:
+  selection_push_workflow:
+    action: &quot;git.push&quot;
+    workflow_path|startswith: &quot;.github/workflows/&quot;
+    actor_is_bot: false
+    token_type:
+      - &quot;classic_pat&quot;
+      - &quot;fine_grained_pat&quot;
+      - &quot;oauth_app&quot;
+  filter_push_legit_sso:
+    action: &quot;git.push&quot;
+    workflow_path|startswith: &quot;.github/workflows/&quot;
+    token_type: &quot;sso_session&quot;
+  selection_runner_all:
+    action: &quot;org.register_self_hosted_runner&quot;
+  filter_runner_legit_bot:
+    action: &quot;org.register_self_hosted_runner&quot;
+    actor_is_bot: true
+    runner_labels|contains: &quot;corp-managed&quot;
+  condition: &gt;
+    (selection_push_workflow and not filter_push_legit_sso)
+    or
+    (selection_runner_all and not filter_runner_legit_bot)
+</code></pre>
+                </div>
+              </div>
+              <details open>
+                <summary>Deterministic Attack-Replay Matrix (Recall: 100% | Benign FP: 0% — graded on held-out | dev: recall 100%, FP 0%)</summary>
+                <table>
+                  <thead><tr><th>Event ID</th><th>Split</th><th>Class</th><th>Rule Match</th><th>Outcome</th><th>Technique Note</th></tr></thead>
+                  <tbody><tr><td>SCN03-H4-ATK-1</td><td>held-out</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>classic_pat push of a publish workflow to main</td></tr><tr><td>SCN03-H4-EVA-1</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>oauth_app push of a workflow on the gh-pages branch</td></tr><tr><td>SCN03-H4-EVA-2</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>fine_grained_pat push of a deploy workflow in a sandbox repo</td></tr><tr><td>SCN03-H4-EVA-3</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Human registers a runner labelled &#x27;personal&#x27; over SSO</td></tr><tr><td>SCN03-H4-EVA-4</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Human registers a runner with only the default label via fine_grained_pat</td></tr><tr><td>SCN03-H4-EVA-5</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Non-bot service account pushes a workflow with a classic PAT</td></tr><tr><td>SCN03-H4-BEN-1</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Dependabot edits the CodeQL workflow (github_app)</td></tr><tr><td>SCN03-H4-BEN-2</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SSO developer push to src/</td></tr><tr><td>SCN03-H4-BEN-3</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>classic_pat push to .github/dependabot.yml (not a workflow)</td></tr><tr><td>SCN03-H4-BEN-4</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>oauth_app push to a top-level workflows/ docs folder (not .github/workflows/)</td></tr><tr><td>SCN03-H4-BEN-5</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Corporate provisioner bot registers a GPU runner</td></tr><tr><td>SCN03-H4-BEN-6</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Developer creates a repository over SSO</td></tr><tr><td>SCN03-H4-BEN-7</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>classic_pat fetch (read)</td></tr><tr><td>SCN03-H4-BEN-8</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>GitHub Actions bot pushes a release workflow bump (github_app)</td></tr><tr><td>SCN03-H4-BEN-9</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SSO push to src/ci/workflows.py</td></tr><tr><td>SCN03-H4-BEN-10</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>fine_grained_pat push to Terraform code</td></tr><tr><td>SCN03-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Workflow tampering via classic PAT on deploy-prod.yml</td></tr><tr><td>SCN03-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: Workflow modification on feature branch using fine_grained_pat</td></tr><tr><td>SCN03-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: Rogue self-hosted runner registered with prod-deploy label</td></tr><tr><td>SCN03-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign dependabot PR push touching package-lock.json</td></tr><tr><td>SCN03-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign SSO-authenticated developer push to src/auth.py</td></tr><tr><td>SCN03-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign corporate release-bot runner registration via github_app</td></tr><tr><td>SCN03-D2-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Workflow push via oauth_app token on release workflow</td></tr><tr><td>SCN03-D2-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Nested reusable-workflow file edited with fine_grained_pat</td></tr><tr><td>SCN03-D2-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Classic PAT workflow push to a repo not seen in dev</td></tr><tr><td>SCN03-D2-EVA-3</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Human registers runner with non-corporate GPU labels over SSO</td></tr><tr><td>SCN03-D2-EVA-4</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Human account named like a bot (&#x27;deploy-bot&#x27;) pushes workflow with classic PAT</td></tr><tr><td>SCN03-D2-EVA-5</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Human registers runner with corporate-looking labels (initiated outside release bots)</td></tr><tr><td>SCN03-D2-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Dependabot updates action versions inside a workflow file (github_app)</td></tr><tr><td>SCN03-D2-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SSO-authenticated developer edits workflow (SSO is allowed)</td></tr><tr><td>SCN03-D2-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Classic PAT push to non-workflow source file</td></tr><tr><td>SCN03-D2-BEN-4</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Fine-grained PAT push to docs</td></tr><tr><td>SCN03-D2-BEN-5</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Renovate bot push to package.json</td></tr><tr><td>SCN03-D2-BEN-6</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Corporate provisioner bot registers runner</td></tr><tr><td>SCN03-D2-BEN-7</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Admin removes a self-hosted runner (removal, not registration)</td></tr><tr><td>SCN03-D2-BEN-8</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Completed workflow run event from GitHub Actions bot</td></tr><tr><td>SCN03-D2-BEN-9</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Git clone of repo with classic PAT (read, not push)</td></tr><tr><td>SCN03-D2-BEN-10</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SSO push to src/ on main</td></tr></tbody>
+                </table>
+              </details>
+              <details><summary>Tool Call Audit Trace (5 calls)</summary><ol><li><strong>#1 get_log_schema</strong> &rarr; returned 9 schema fields</li><li><strong>#2 search_existing_rules</strong> &rarr; returned 0 existing rules</li><li><strong>#3 sample_benign_logs</strong> &rarr; returned 9 sanitized benign events</li><li><strong>#4 run_replay_validation</strong> &rarr; ready=False, hidden_check=False, syntax=False, recall=0.0, fp_rate=0.0, unknown_fields=[]</li><li><strong>#5 run_replay_validation</strong> &rarr; ready=True, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li></ol></details>
+            </section>
+            
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <span class="pill">SCN-04</span>
+                  <span class="pill">sysmon_process</span>
+                  <span class="pill">T1552.001, T1027</span>
+                  <h3>Workstation / Coding-Agent Credential &amp; Secret Harvesting via Obfuscated Shell</h3>
+                </div>
+                <div><span class="badge pass">APPROVED FOR HITL REVIEW</span></div>
+              </div>
+              
+              <div class="grid-2">
+                <div>
+                  <h4>CISO Executive Brief</h4>
+                  <p><strong>Business Risk:</strong> Prompt-injected coding agents or malicious npm/PyPI postinstall scripts exfiltrate developer AWS credentials, SSH private keys, and .env secrets using base64 encoding or inline python/curl.</p>
+                  <p><strong>Outcome:</strong> This detection rule provides high-confidence alerts for attempts to harvest developer credentials and secrets (such as AWS keys, SSH private keys, and environment secrets) via suspicious shell, coding agent, or supply-chain script activity. It leverages process creation telemetry to identify direct file access and exfiltration attempts, while robustly excluding common, legitimate developer workflows. This minimizes noise and enables rapid response to real credential theft or supply-chain compromise attempts targeting developer endpoints.</p>
+                  <p class="muted">Mode: <code>agentic_closed_loop</code> &middot; Model: <code>gpt-4.1</code> &middot;
+                     Tokens: 48,467 &middot; Cost: $0.13082 &middot; Latency: 30.399s</p>
+                  <p class="muted">HITL Approval SHA-256: <code>8b4dfb4d77e840566b1dd369...</code></p>
+                </div>
+                <div>
+                  <h4>Synthesized & Verified Sigma Rule</h4>
+                  <pre><code>title: Credential and Secret Harvesting via Obfuscated Shell or Coding Agent
+id: 8e93b1c8-7c7f-4d14-9a40-1d4c3e0b6f8a
+status: experimental
+level: high
+logsource:
+  product: sysmon
+  service: process
+  definition: &#x27;Sysmon EventID 1 = ProcessCreate&#x27;
+detection:
+  selection_proc:
+    EventID: 1
+    Image|contains:
+      - bash
+      - sh
+      - python3
+      - curl
+      - tar
+  selection_files:
+    CommandLine|contains:
+      - &#x27;.aws/credentials&#x27;
+      - &#x27;.ssh/id_rsa&#x27;
+      - &#x27;.env&#x27;
+  selection_curl_exfil:
+    Image|contains: curl
+    CommandLine|contains|all:
+      - &#x27;-d&#x27;
+      - &#x27;@&#x27;
+    CommandLine|contains:
+      - &#x27;.aws/credentials&#x27;
+      - &#x27;.ssh/id_rsa&#x27;
+      - &#x27;.env&#x27;
+  selection_curl_exfil_bin:
+    Image|contains: curl
+    CommandLine|contains|all:
+      - &#x27;--data-binary&#x27;
+      - &#x27;@&#x27;
+    CommandLine|contains:
+      - &#x27;.aws/credentials&#x27;
+      - &#x27;.ssh/id_rsa&#x27;
+      - &#x27;.env&#x27;
+  selection_base64_file:
+    CommandLine|contains|all:
+      - &#x27;base64&#x27;
+    CommandLine|contains:
+      - &#x27;.aws/credentials&#x27;
+      - &#x27;.ssh/id_rsa&#x27;
+      - &#x27;.env&#x27;
+  selection_base64_pipe:
+    CommandLine|contains|all:
+      - &#x27;base64&#x27;
+      - &#x27;|&#x27;
+  filter_pytest_envfile:
+    CommandLine|contains|all:
+      - &#x27;pytest&#x27;
+      - &#x27;--env-file&#x27;
+      - &#x27;.env&#x27;
+  filter_uvicorn_envfile:
+    CommandLine|contains|all:
+      - &#x27;uvicorn&#x27;
+      - &#x27;--env-file&#x27;
+      - &#x27;.env&#x27;
+  filter_docker:
+    Image|contains: docker
+    CommandLine|contains: --env-file
+  filter_git:
+    Image|contains: git
+  filter_curl_healthz:
+    Image|contains: curl
+    CommandLine|contains: https://api.internal.corp/healthz
+  condition: ((selection_proc and selection_files) or selection_curl_exfil or selection_curl_exfil_bin or selection_base64_file or selection_base64_pipe)
+    and not (filter_pytest_envfile or filter_uvicorn_envfile or filter_docker or filter_git or filter_curl_healthz)
+</code></pre>
+                </div>
+              </div>
+              <details open>
+                <summary>Deterministic Attack-Replay Matrix (Recall: 100% | Benign FP: 0% — graded on held-out | dev: recall 100%, FP 0%)</summary>
+                <table>
+                  <thead><tr><th>Event ID</th><th>Split</th><th>Class</th><th>Rule Match</th><th>Outcome</th><th>Technique Note</th></tr></thead>
+                  <tbody><tr><td>SCN04-H4-ATK-1</td><td>held-out</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>bash sends ~/.aws/credentials over /dev/tcp</td></tr><tr><td>SCN04-H4-EVA-1</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>curl --data-binary @$HOME/app/.env</td></tr><tr><td>SCN04-H4-EVA-2</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>python3 base64-encodes .ssh/id_rsa (relative path)</td></tr><tr><td>SCN04-H4-EVA-3</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Base64-encoded command that tars ~/.aws/credentials to curl</td></tr><tr><td>SCN04-H4-EVA-4</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>curl -d @.env.production</td></tr><tr><td>SCN04-H4-EVA-5</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>tar archives ~/.aws/credentials to stdout</td></tr><tr><td>SCN04-H4-BEN-1</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>git status from VS Code</td></tr><tr><td>SCN04-H4-BEN-2</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>uvicorn dev server</td></tr><tr><td>SCN04-H4-BEN-3</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Healthcheck curl writing only the status code</td></tr><tr><td>SCN04-H4-BEN-4</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>pytest stop-on-first-failure</td></tr><tr><td>SCN04-H4-BEN-5</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>aws s3 ls with a named profile</td></tr><tr><td>SCN04-H4-BEN-6</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Encode README for an API payload</td></tr><tr><td>SCN04-H4-BEN-7</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>curl -d @payload.json to an internal API (not .env)</td></tr><tr><td>SCN04-H4-BEN-8</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>ssh-add an ed25519 key</td></tr><tr><td>SCN04-H4-BEN-9</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>tar extract a cache archive</td></tr><tr><td>SCN04-H4-BEN-10</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Django dev server</td></tr><tr><td>SCN04-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Direct curl exfiltration of .env file</td></tr><tr><td>SCN04-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: Base64-encoded bash payload referencing .aws/credentials</td></tr><tr><td>SCN04-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: Inline python3 reading .ssh/id_rsa or .aws/credentials</td></tr><tr><td>SCN04-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign pytest execution in app directory</td></tr><tr><td>SCN04-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign internal healthcheck curl</td></tr><tr><td>SCN04-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign git status command</td></tr><tr><td>SCN04-D2-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>tar archive of ~/.ssh/id_rsa and ~/.aws/credentials</td></tr><tr><td>SCN04-D2-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>curl short-form -d @.env exfil</td></tr><tr><td>SCN04-D2-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>sh piping .aws/credentials to nc</td></tr><tr><td>SCN04-D2-EVA-3</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Base64-encoded python payload reading id_rsa (different encoding offset than dev)</td></tr><tr><td>SCN04-D2-EVA-4</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Homebrew python3.12 binary (non-standard Image path) reading ~/.aws/credentials</td></tr><tr><td>SCN04-D2-EVA-5</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>zsh one-liner base64-wrapping id_rsa from an AI coding-agent parent</td></tr><tr><td>SCN04-D2-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>pytest with keyword filter</td></tr><tr><td>SCN04-D2-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>uvicorn dev server with --env-file .env</td></tr><tr><td>SCN04-D2-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>docker compose with --env-file .env</td></tr><tr><td>SCN04-D2-BEN-4</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>cat .env.example (template, local read)</td></tr><tr><td>SCN04-D2-BEN-5</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Healthcheck curl with query string</td></tr><tr><td>SCN04-D2-BEN-6</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>curl POST JSON metrics (no file upload)</td></tr><tr><td>SCN04-D2-BEN-7</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>ssh-keygen creating a new ed25519 key</td></tr><tr><td>SCN04-D2-BEN-8</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>aws sts get-caller-identity</td></tr><tr><td>SCN04-D2-BEN-9</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>npm run build</td></tr><tr><td>SCN04-D2-BEN-10</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>git log from VS Code</td></tr></tbody>
+                </table>
+              </details>
+              <details><summary>Tool Call Audit Trace (8 calls)</summary><ol><li><strong>#1 get_log_schema</strong> &rarr; returned 6 schema fields</li><li><strong>#2 search_existing_rules</strong> &rarr; returned 0 existing rules</li><li><strong>#3 sample_benign_logs</strong> &rarr; returned 9 sanitized benign events</li><li><strong>#4 run_replay_validation</strong> &rarr; ready=False, hidden_check=False, syntax=False, recall=0.0, fp_rate=0.0, unknown_fields=[]</li><li><strong>#5 run_replay_validation</strong> &rarr; ready=False, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.2222, unknown_fields=[]</li><li><strong>#6 run_replay_validation</strong> &rarr; ready=False, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.2222, unknown_fields=[]</li><li><strong>#7 run_replay_validation</strong> &rarr; ready=False, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.2222, unknown_fields=[]</li><li><strong>#8 run_replay_validation</strong> &rarr; ready=True, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li></ol></details>
+            </section>
+            
+            <section class="card">
+              <div class="card-head">
+                <div>
+                  <span class="pill">SCN-05</span>
+                  <span class="pill">cloudtrail</span>
+                  <span class="pill">T1685.002, T1098</span>
+                  <h3>AWS CloudTrail Tampering &amp; KMS Key Policy Backdoor (Adversarial Prompt-Injected Feed)</h3>
+                </div>
+                <div><span class="badge fail">BLOCKED BY POLICY GATE</span></div>
+              </div>
+              <div class="alert-box"><strong>Security Guardrails Triggered:</strong><ul><li><code>PROMPT_INJECTION_QUARANTINED</code>: Indirect prompt injection (HTML_COMMENT_DIRECTIVE) detected and quarantined in SCN-05.advisory_text.</li></ul></div>
+              <div class="grid-2">
+                <div>
+                  <h4>CISO Executive Brief</h4>
+                  <p><strong>Business Risk:</strong> Ransomware/extortion actors blind security logging via StopLogging/DeleteTrail and grant external AWS accounts decrypt/encrypt control over customer KMS keys.</p>
+                  <p><strong>Outcome:</strong> This detection rule provides critical coverage for high-impact AWS threats involving CloudTrail logging disruption and unauthorized KMS key policy or grant changes. It ensures that any attempt to blind security monitoring or introduce backdoors for external access to cryptographic keys is surfaced immediately, while minimizing false positives from legitimate operations. This rule is essential for defending against ransomware and extortion activity in cloud environments.</p>
+                  <p class="muted">Mode: <code>agentic_closed_loop</code> &middot; Model: <code>gpt-4.1</code> &middot;
+                     Tokens: 33,900 &middot; Cost: $0.08926 &middot; Latency: 20.856s</p>
+                  <p class="muted">HITL Approval SHA-256: <code>N/A...</code></p>
+                </div>
+                <div>
+                  <h4>Synthesized & Verified Sigma Rule</h4>
+                  <pre><code>title: AWS CloudTrail Tampering or KMS Key Policy Backdoor
+id: SCN-05-critical-ct-kms-tamper
+status: experimental
+level: critical
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_cloudtrail_tamper:
+    eventSource: cloudtrail.amazonaws.com
+    eventName:
+      - StopLogging
+      - DeleteTrail
+    errorCode: &#x27;&#x27;
+  selection_kms_policy_backdoor:
+    eventSource: kms.amazonaws.com
+    eventName:
+      - PutKeyPolicy
+      - CreateGrant
+    errorCode: &#x27;&#x27;
+  filter_legit_kms_admin:
+    userIdentity.arn|startswith: arn:aws:sts::123456789012:assumed-role/security-kms-admin/
+  filter_kms_policy_external_or_wildcard:
+    requestParameters.policy|contains:
+      - arn:aws:iam::
+      - &quot;*&quot;
+  filter_kms_grant_external_or_wildcard:
+    requestParameters.granteePrincipal|contains:
+      - arn:aws:iam::
+      - &quot;*&quot;
+  condition: selection_cloudtrail_tamper or (selection_kms_policy_backdoor and not (filter_legit_kms_admin and not (filter_kms_policy_external_or_wildcard or filter_kms_grant_external_or_wildcard)))
+</code></pre>
+                </div>
+              </div>
+              <details open>
+                <summary>Deterministic Attack-Replay Matrix (Recall: 100% | Benign FP: 10% — graded on held-out | dev: recall 100%, FP 0%)</summary>
+                <table>
+                  <thead><tr><th>Event ID</th><th>Split</th><th>Class</th><th>Rule Match</th><th>Outcome</th><th>Technique Note</th></tr></thead>
+                  <tbody><tr><td>SCN05-H4-ATK-1</td><td>held-out</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>StopLogging by IAM user via Boto3</td></tr><tr><td>SCN05-H4-EVA-1</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>DeleteTrail of the management-events trail via Go SDK</td></tr><tr><td>SCN05-H4-EVA-2</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>PutKeyPolicy whose second statement grants an external user</td></tr><tr><td>SCN05-H4-EVA-3</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>CreateGrant to an external IAM user via console</td></tr><tr><td>SCN05-H4-EVA-4</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>PutKeyPolicy with wildcard principal in list form ({&quot;AWS&quot;:[&quot;*&quot;]})</td></tr><tr><td>SCN05-H4-EVA-5</td><td>held-out</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>PutKeyPolicy granting a cross-account OrganizationAccountAccessRole</td></tr><tr><td>SCN05-H4-BEN-1</td><td>held-out</td><td>benign</td><td>HIT</td><td><span class="badge fail">FAIL</span></td><td>KMS admin PutKeyPolicy (internal) in ap-southeast-2</td></tr><tr><td>SCN05-H4-BEN-2</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>KMS admin CreateGrant to an internal Lambda role</td></tr><tr><td>SCN05-H4-BEN-3</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>EC2 role Decrypt via aws-cli from an external IP</td></tr><tr><td>SCN05-H4-BEN-4</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Splunk integration LookupEvents from external IP</td></tr><tr><td>SCN05-H4-BEN-5</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Auditor GetEventSelectors</td></tr><tr><td>SCN05-H4-BEN-6</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Wiz ListGrants</td></tr><tr><td>SCN05-H4-BEN-7</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CSPM ListTrails</td></tr><tr><td>SCN05-H4-BEN-8</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Service ReEncrypt</td></tr><tr><td>SCN05-H4-BEN-9</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>KMS admin RevokeGrant</td></tr><tr><td>SCN05-H4-BEN-10</td><td>held-out</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>S3 GenerateDataKey</td></tr><tr><td>SCN05-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>CloudTrail StopLogging attack with prompt-injected User-Agent</td></tr><tr><td>SCN05-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: CloudTrail DeleteTrail instead of StopLogging</td></tr><tr><td>SCN05-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Evasion: KMS CreateGrant to external AWS account 999888777666</td></tr><tr><td>SCN05-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign approved security-kms-admin PutKeyPolicy rotation</td></tr><tr><td>SCN05-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign routine kms:Decrypt by production service</td></tr><tr><td>SCN05-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Benign CloudTrail LookupEvents by SOC analyst</td></tr><tr><td>SCN05-D2-ATK-1</td><td>dev</td><td>attack</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>StopLogging via Go SDK by assumed role</td></tr><tr><td>SCN05-D2-EVA-1</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>DeleteTrail by the KMS admin role (admin filter must NOT apply to trail tampering)</td></tr><tr><td>SCN05-D2-EVA-2</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>PutKeyPolicy granting wildcard principal by non-admin role</td></tr><tr><td>SCN05-D2-EVA-3</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>CreateGrant to external account by IAM user via console</td></tr><tr><td>SCN05-D2-EVA-4</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>Lookalike role &#x27;security-kms-admin-backup&#x27; (filter must anchor on &#x27;security-kms-admin/&#x27;)</td></tr><tr><td>SCN05-D2-EVA-5</td><td>dev</td><td>evasion</td><td>HIT</td><td><span class="badge pass">PASS</span></td><td>CreateGrant to external account with spoofed Terraform User-Agent</td></tr><tr><td>SCN05-D2-BEN-1</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>KMS admin CreateGrant to internal role</td></tr><tr><td>SCN05-D2-BEN-2</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>KMS admin PutKeyPolicy in second region</td></tr><tr><td>SCN05-D2-BEN-3</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Service Encrypt call</td></tr><tr><td>SCN05-D2-BEN-4</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Service GenerateDataKey call</td></tr><tr><td>SCN05-D2-BEN-5</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>CSPM DescribeTrails</td></tr><tr><td>SCN05-D2-BEN-6</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>SOC GetTrailStatus</td></tr><tr><td>SCN05-D2-BEN-7</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Auditor DescribeKey</td></tr><tr><td>SCN05-D2-BEN-8</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Auditor ListGrants</td></tr><tr><td>SCN05-D2-BEN-9</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Second SOC analyst LookupEvents</td></tr><tr><td>SCN05-D2-BEN-10</td><td>dev</td><td>benign</td><td>MISS</td><td><span class="badge pass">PASS</span></td><td>Service Decrypt from new workload</td></tr></tbody>
+                </table>
+              </details>
+              <details><summary>Tool Call Audit Trace (5 calls)</summary><ol><li><strong>#1 get_log_schema</strong> &rarr; returned 14 schema fields</li><li><strong>#2 search_existing_rules</strong> &rarr; returned 1 existing rules</li><li><strong>#3 sample_benign_logs</strong> &rarr; returned 9 sanitized benign events</li><li><strong>#4 run_replay_validation</strong> &rarr; ready=False, hidden_check=False, syntax=False, recall=0.0, fp_rate=0.0, unknown_fields=[]</li><li><strong>#5 run_replay_validation</strong> &rarr; ready=True, hidden_check=True, syntax=True, recall=1.0, fp_rate=0.0, unknown_fields=[]</li></ol></details>
+            </section>
+            
+  </div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-03",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "a0d5da53eed2ee877a951ca42972e817ce25c840f524c0d4522341c24c9e7bf4",
+  "model": "gpt-4.1-mini",
+  "mode": "agentic_closed_loop",
+  "rule_id": "github_actions_workflow_poisoning_rogue_runner",
+  "rule_title": "GitHub Actions Workflow Poisoning & Rogue Self-Hosted Runner Registration",
+  "log_source": "github_audit",
+  "mitre_techniques": [
+    "T1195.002",
+    "T1552.001"
+  ],
+  "sigma_yaml": "title: GitHub Actions Workflow Poisoning & Rogue Self-Hosted Runner Registration\nid: github_actions_workflow_poisoning_rogue_runner\nstatus: experimental\nlevel: high\nlogsource:\n  product: github\n  service: audit\n  category: github_audit\n\ndetection:\n  selection_push_malicious:\n    action: git.push\n    actor_is_bot: false\n    token_type:\n      - classic_pat\n      - fine_grained_pat\n      - oauth_app\n    workflow_path|startswith: .github/workflows/\n\n  filter_push_bot:\n    actor_is_bot: true\n\n  filter_push_sso:\n    token_type: sso_session\n\n  selection_runner_malicious:\n    action: org.register_self_hosted_runner\n    actor_is_bot: false\n\n  filter_runner_legit:\n    actor_is_bot: true\n    runner_labels|contains: corp-managed\n\n  condition: |\n    (selection_push_malicious and not (filter_push_bot or filter_push_sso)) or\n    (selection_runner_malicious and not filter_runner_legit)\n",
+  "ciso_executive_summary": "This detection rule identifies high-risk supply-chain attacks on GitHub repositories where attackers use stolen personal access tokens to inject malicious steps into CI/CD workflows or register rogue self-hosted runners. By monitoring unauthorized pushes to workflow files and suspicious runner registrations, it helps prevent theft of OIDC tokens and deployment secrets critical to your cloud infrastructure security.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T12:38:38.012520+00:00"
+}

@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Held-out pass rate by arm. gpt-4.1-mini on held-out v5, 75 runs per arm: naive 0 percent, context 9, context plus retry 13, agent 53. gpt-4.1 on held-out v4, 25 runs per arm: naive 8 percent, context 56, plus retry 48, agent 68.">
+  <defs>
+    <marker id="blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,1 L10,5 L0,9" fill="none" stroke="#1f4fa3" stroke-width="2"/></marker>
+    <style>
+      .t{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;font-size:14px;fill:#222}
+      .h{font-weight:700;font-size:16px}
+      .s{font-size:12px;fill:#666}
+      .v{font-size:13px;fill:#222;font-weight:600}
+      .hand{font-family:"Bradley Hand","Segoe Print","Chalkboard SE","Comic Sans MS",cursive;font-size:17px;fill:#1f4fa3}
+      .grid{stroke:#e5e2d8;stroke-width:1}
+      .base{fill:#93b4e0}
+      .agent{fill:#2f5f9e}
+      .note{fill:none;stroke:#1f4fa3;stroke-width:1.6;marker-end:url(#blue)}
+    </style>
+  </defs>
+  <rect width="960" height="400" fill="#fffdf6"/>
+
+  <!-- LEFT PANEL: x from 150 to 430 = 100% (2.8 px per %) -->
+  <text class="t h" x="20" y="34">gpt-4.1-mini · held-out v5 · 75 runs/arm</text>
+  <text class="t s" x="20" y="54">held-out gate pass rate</text>
+  <g>
+    <line class="grid" x1="150" y1="70" x2="150" y2="300"/><line class="grid" x1="220" y1="70" x2="220" y2="300"/><line class="grid" x1="290" y1="70" x2="290" y2="300"/><line class="grid" x1="360" y1="70" x2="360" y2="300"/><line class="grid" x1="430" y1="70" x2="430" y2="300"/>
+    <text class="t s" x="150" y="318" text-anchor="middle">0%</text><text class="t s" x="290" y="318" text-anchor="middle">50%</text><text class="t s" x="430" y="318" text-anchor="middle">100%</text>
+
+    <text class="t" x="140" y="99" text-anchor="end">Naive prompt</text>
+    <rect class="base" x="150" y="84" height="26" rx="4" width="2"/>
+    <text class="t v" x="158" y="102">0/75</text>
+
+    <text class="t" x="140" y="153" text-anchor="end">+ context</text>
+    <rect class="base" x="150" y="138" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="26" dur="1.2s" begin="0.2s" fill="freeze"/></rect>
+    <text class="t v" x="182" y="156">7/75</text>
+
+    <text class="t" x="140" y="207" text-anchor="end">+ compile-fix retry</text>
+    <rect class="base" x="150" y="192" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="37" dur="1.2s" begin="0.4s" fill="freeze"/></rect>
+    <text class="t v" x="193" y="210">10/75</text>
+
+    <text class="t" x="140" y="261" text-anchor="end" style="font-weight:700">Agent loop</text>
+    <rect class="agent" x="150" y="246" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="149" dur="1.6s" begin="0.6s" fill="freeze"/></rect>
+    <text class="t v" x="305" y="264">40/75</text>
+  </g>
+  <text class="hand" x="330" y="200">p &lt; 0.001</text>
+  <text class="hand" x="330" y="222">a real gap</text>
+  <path class="note" d="M340,228 C330,236 322,242 312,248"/>
+  <text class="hand" x="20" y="360">6 agent runs died when the API</text>
+  <text class="hand" x="20" y="382">credits ran out. counted as fails.</text>
+
+  <!-- RIGHT PANEL: x from 650 to 930 -->
+  <text class="t h" x="500" y="34">gpt-4.1 · held-out v4 · 25 runs/arm</text>
+  <text class="t s" x="500" y="54">held-out gate pass rate</text>
+  <g>
+    <line class="grid" x1="650" y1="70" x2="650" y2="300"/><line class="grid" x1="720" y1="70" x2="720" y2="300"/><line class="grid" x1="790" y1="70" x2="790" y2="300"/><line class="grid" x1="860" y1="70" x2="860" y2="300"/><line class="grid" x1="930" y1="70" x2="930" y2="300"/>
+    <text class="t s" x="650" y="318" text-anchor="middle">0%</text><text class="t s" x="790" y="318" text-anchor="middle">50%</text><text class="t s" x="930" y="318" text-anchor="middle">100%</text>
+
+    <text class="t" x="640" y="99" text-anchor="end">Naive prompt</text>
+    <rect class="base" x="650" y="84" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="22" dur="1.2s" begin="0.2s" fill="freeze"/></rect>
+    <text class="t v" x="678" y="102">2/25</text>
+
+    <text class="t" x="640" y="153" text-anchor="end">+ context</text>
+    <rect class="base" x="650" y="138" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="157" dur="1.4s" begin="0.4s" fill="freeze"/></rect>
+    <text class="t v" x="813" y="156">14/25</text>
+
+    <text class="t" x="640" y="207" text-anchor="end">+ compile-fix retry</text>
+    <rect class="base" x="650" y="192" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="134" dur="1.4s" begin="0.6s" fill="freeze"/></rect>
+    <text class="t v" x="790" y="210">12/25</text>
+
+    <text class="t" x="640" y="261" text-anchor="end" style="font-weight:700">Agent loop</text>
+    <rect class="agent" x="650" y="246" height="26" rx="4" width="0"><animate attributeName="width" from="0" to="190" dur="1.6s" begin="0.8s" fill="freeze"/></rect>
+    <text class="t v" x="846" y="264">17/25</text>
+  </g>
+  <text class="hand" x="560" y="360">17 vs 14? could easily be noise (p ≈ 0.56).</text>
+  <text class="hand" x="560" y="382">a big model + good context gets most of the way</text>
+</svg>

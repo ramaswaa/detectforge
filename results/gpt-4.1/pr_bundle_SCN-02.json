@@ -1,0 +1,26 @@
+{
+  "scenario_id": "SCN-02",
+  "status": "PENDING_HUMAN_APPROVAL",
+  "siem_push_executed": false,
+  "approval_hash_sha256": "65f1fd463b747b704b34b9e63a1d9a489fa62f34ace61ff1ea64f3c7fabdfc7e",
+  "model": "gpt-4.1",
+  "mode": "agentic_closed_loop",
+  "rule_id": "k8s-prod-pod-escape-critical",
+  "rule_title": "Kubernetes Interactive Exec or Privileged Pod Creation in Production Namespaces",
+  "log_source": "k8s_audit",
+  "mitre_techniques": [
+    "T1609",
+    "T1611"
+  ],
+  "sigma_yaml": "title: Kubernetes Interactive Exec or Privileged Pod Creation in Production Namespaces\nid: k8s-prod-pod-escape-critical\nstatus: experimental\nlevel: critical\nlogsource:\n  product: kubernetes\n  service: audit\ndetection:\n  selection_exec_prod:\n    verb: create\n    objectRef.resource: pods\n    objectRef.subresource: exec\n    objectRef.namespace|contains:\n      - prod\n  selection_privileged:\n    verb: create\n    objectRef.resource: pods\n    objectRef.subresource: \"\"\n    requestObject.spec.privileged: true\n  selection_hostpid:\n    verb: create\n    objectRef.resource: pods\n    objectRef.subresource: \"\"\n    requestObject.spec.hostPID: true\n  selection_sensitive_hostpath:\n    verb: create\n    objectRef.resource: pods\n    objectRef.subresource: \"\"\n    requestObject.spec.hostPath|startswith:\n      - \"/var/run/docker.sock\"\n      - \"/etc\"\n  filter_kubesystem_sa:\n    user.username|startswith: \"system:serviceaccount:kube-system:\"\n  filter_kubenode:\n    user.username|startswith: \"system:node:\"\n  filter_routine_verbs:\n    verb:\n      - get\n      - list\n      - watch\n  condition: (selection_exec_prod or selection_privileged or selection_hostpid or selection_sensitive_hostpath) and not (filter_kubesystem_sa or filter_kubenode or filter_routine_verbs)\n",
+  "ciso_executive_summary": "This Sigma rule provides critical detection coverage for Kubernetes cluster intrusions targeting production workloads. It identifies both interactive command execution into production pods and the deployment of privileged or host-mounting pods, which are common tactics for container escapes and cloud credential theft. The rule is carefully scoped to avoid alerting on routine system or monitoring actions, ensuring high-fidelity alerts for real threats while minimizing operational noise.",
+  "replay_metrics": {
+    "combined_recall": 1.0,
+    "false_positive_rate": 0.0,
+    "unknown_fields": [],
+    "graded_on": "holdout",
+    "dev_combined_recall": 1.0,
+    "dev_false_positive_rate": 0.0
+  },
+  "generated_at_utc": "2026-12-03T11:52:57.347553+00:00"
+}
