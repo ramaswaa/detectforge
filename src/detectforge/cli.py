@@ -185,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"  {st.scenario_id} {st.arm:24} pass={st.gate_passes}/{st.runs} "
                 f"recall={st.mean_recall:.0%} (min {st.min_recall:.0%}, dev {st.mean_dev_recall:.0%}) "
                 f"fp={st.mean_fp_rate:.0%} (max {st.max_fp_rate:.0%}) unk={st.mean_unknown_fields:.1f} "
-                f"iters={st.mean_iterations:.1f} cost=${st.total_cost_usd:.4f}"
+                f"iters={st.mean_iterations:.1f}"
                 + (f" errors={st.errors}" if st.errors else "")
                 + (
                     f" ready={st.ready_submissions}/{st.runs} nudges={st.mean_nudges:.1f}"
@@ -193,7 +193,6 @@ def main(argv: list[str] | None = None) -> int:
                     else ""
                 )
             )
-        print(f"Total API cost: ${sum(r.estimated_cost_usd for r in all_runs):.4f}")
 
         agentic_runs = [r for r in all_runs if r.mode == "agentic_closed_loop"]
         bundled: set[str] = set()

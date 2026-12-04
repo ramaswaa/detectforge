@@ -210,7 +210,6 @@ def summarize_arm(scenario_id: str, arm: str, runs: list[AgentRunResult]) -> Arm
         ),
         mean_iterations=_mean([float(r.iterations_used) for r in runs]),
         mean_tokens=_mean([float(r.total_tokens) for r in runs]),
-        total_cost_usd=round(sum(r.estimated_cost_usd for r in runs), 6),
         ready_submissions=sum(1 for r in runs if r.submitted_ready_rule),
         mean_nudges=_mean([float(r.harness_nudges) for r in runs]),
     )

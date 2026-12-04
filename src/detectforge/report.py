@@ -133,7 +133,6 @@ def render_html_report(
         sum(1 for a in r.sanitization_alerts if a.code == "PROMPT_INJECTION_QUARANTINED")
         for r in runs
     )
-    total_cost = sum(r.estimated_cost_usd for r in runs)
     avg_recall = (
         sum(r.replay_report.combined_recall for r in runs if r.replay_report) / total
         if total
@@ -170,7 +169,6 @@ def render_html_report(
                 f"<td>{st.mean_unknown_fields:.1f}</td>"
                 f"<td>{st.mean_iterations:.1f}</td>"
                 f"<td>{st.mean_tokens:,.0f}</td>"
-                f"<td>${st.total_cost_usd:.4f}</td>"
                 f"</tr>"
             )
         totals = " &middot; ".join(
@@ -191,7 +189,7 @@ def render_html_report(
             <thead>
               <tr>
                 <th>Scenario</th><th>Arm</th><th>Gate passes</th><th>Held-out recall</th><th>Held-out FP</th>
-                <th>Dev R / FP</th><th>Unknown fields</th><th>Iterations</th><th>Tokens</th><th>Cost</th>
+                <th>Dev R / FP</th><th>Unknown fields</th><th>Iterations</th><th>Tokens</th>
               </tr>
             </thead>
             <tbody>{"".join(rows_html)}</tbody>
@@ -281,7 +279,7 @@ def render_html_report(
                   <p><strong>Business Risk:</strong> {html.escape(brief.ciso_business_impact)}</p>
                   <p><strong>Outcome:</strong> {ciso_sum}</p>
                   <p class="muted">Mode: <code>{html.escape(run.mode)}</code> &middot; Model: <code>{html.escape(run.model)}</code> &middot;
-                     Tokens: {run.total_tokens:,} &middot; Cost: ${run.estimated_cost_usd:.5f} &middot; Latency: {run.latency_seconds}s</p>
+                     Tokens: {run.total_tokens:,} &middot; Latency: {run.latency_seconds}s</p>
                   <p class="muted">HITL Approval SHA-256: <code>{hash_display[:24]}...</code></p>
                 </div>
                 <div>
@@ -346,7 +344,6 @@ def render_html_report(
       <div class="kpi"><div class="label">Avg Held-out Recall</div><div class="val">{avg_recall:.0%}</div></div>
       <div class="kpi"><div class="label">Avg Held-out FP Rate</div><div class="val">{avg_fp:.0%}</div></div>
       <div class="kpi"><div class="label">Injections Quarantined</div><div class="val">{injections}</div></div>
-      <div class="kpi"><div class="label">Total API Cost</div><div class="val">${total_cost:.4f}</div></div>
     </div>
     {eval_section}
     {"".join(scenario_cards)}

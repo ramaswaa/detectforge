@@ -329,9 +329,9 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
 <section>
   <h2 class="reveal"><span class="num">Tonight's late-night debate</span>Single-Shot vs. The Agent<svg class="uline" viewBox="0 0 400 18" preserveAspectRatio="none"><path d="M2,8 C90,16 170,2 260,10 S350,14 398,6"/></svg></h2>
   <div class="debate">
-    <div class="bubble ss"><span class="who">📝 Single-Shot</span>I'm one API call. About two cents. Give me the schema, existing rules and some benign samples, and with gpt-4.1 I passed <b>14 of 25</b>.</div>
+    <div class="bubble ss"><span class="who">📝 Single-Shot</span>I'm one API call. Give me the schema, existing rules and some benign samples, and with gpt-4.1 I passed <b>14 of 25</b>.</div>
     <div class="bubble ag"><span class="who">🤖 The Agent</span>And I passed 17.</div>
-    <div class="bubble ss"><span class="who">📝 Single-Shot</span>With 25 runs each, 17 vs 14 is a coin flip with extra steps. p ≈ 0.56. And you cost <b>ten times</b> as much.</div>
+    <div class="bubble ss"><span class="who">📝 Single-Shot</span>With 25 runs each, 17 vs 14 is a coin flip with extra steps. p ≈ 0.56. And I did it in <b>one call</b>, no loop.</div>
     <div class="bubble ag"><span class="who">🤖 The Agent</span>Fine. Put us both on the small model. You got <b>10 of 75</b>, even with a compile-fix retry. I got <b>40 of 75</b>.</div>
     <div class="bubble ss silent"><span class="who">📝 Single-Shot</span>…</div>
     <div class="bubble ag"><span class="who">🤖 The Agent</span>That's p &lt; 0.001. On a small model, checking your own work isn't a luxury. It's the whole game.</div>
@@ -389,7 +389,7 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
       <li style="transition-delay:.3s">Grade on data the model has <b>never</b> seen. Once you've analysed it, <b>retire it</b>.</li>
       <li style="transition-delay:.5s">Per-event feedback teaches memorisation. <b>Hide part of dev</b> and report only counts.</li>
       <li style="transition-delay:.7s">The <b>harness</b>, not the prompt, decides when the agent is done, and it submits the <b>best</b> rule, not the last.</li>
-      <li style="transition-delay:.9s">Always run a <b>single-shot + context</b> baseline. Sometimes it's most of the agent for a tenth of the cost.</li>
+      <li style="transition-delay:.9s">Always run a <b>single-shot + context</b> baseline. Sometimes it gets most of the way there.</li>
       <li style="transition-delay:1.1s">Repeat runs and test significance. <b>Five runs can't tell 17 from 14.</b></li>
       <li style="transition-delay:1.3s">No rule reaches the SIEM without a <b>human</b>.</li>
     </ul>

@@ -160,7 +160,6 @@ class AgentRunResult(BaseModel):
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
-    estimated_cost_usd: float = 0.0
     latency_seconds: float = 0.0
     sanitization_alerts: list[GuardrailFinding] = Field(default_factory=list)
     tool_trace: list[ToolTraceStep] = Field(default_factory=list)
@@ -194,7 +193,6 @@ class ArmScenarioStats(BaseModel):
     mean_unknown_fields: float
     mean_iterations: float
     mean_tokens: float
-    total_cost_usd: float
     ready_submissions: int = 0
     mean_nudges: float = 0.0
 

@@ -40,14 +40,6 @@ from detectforge.schemas import (
 from detectforge.sigma_engine import replay_sigma_rule
 from detectforge.sigma_metadata import canonicalize_sigma_metadata
 
-# Approximate USD per 1M tokens for pilot cost telemetry.
-MODEL_RATES_PER_1M: dict[str, tuple[float, float]] = {
-    "gpt-4.1-mini": (0.40, 1.60),
-    "gpt-4.1": (2.00, 8.00),
-    "gpt-4o-mini": (0.15, 0.60),
-    "gpt-4o": (2.50, 10.00),
-}
-
 # Shared by the agent and the context-augmented baseline so both arms get identical engine docs.
 SIGMA_ENGINE_FEATURES = """SUPPORTED SIGMA ENGINE FEATURES IN THIS ENVIRONMENT:
 - YAML top-level keys: title, id, status, level, logsource, detection.
@@ -97,28 +89,6 @@ Only output valid Sigma YAML using standard boolean detection syntax (`selection
 The `condition` may reference ONLY detection block names combined with `and`, `or`, `not`, parentheses and `1 of`/`all of`; never put field names, modifiers, comparisons or values in the condition.
 Lists the advisory introduces with "such as", "e.g." or "routinely" are examples, not a complete set: do not make them required conditions. Detect the behavior itself and alert on everything outside the legitimacy boundary the advisory states.
 """
-
-
-def model_rates(model: str) -> tuple[float, float]:
-    """(input, output) USD per 1M tokens. Unknown models raise instead of silently
-    borrowing another model's price. Cached-input discounts are ignored, so reported
-    cost is an upper bound."""
-    try:
-        return MODEL_RATES_PER_1M[model]
-    except KeyError:
-        raise ValueError(
-            f"No pricing for model {model!r}; add it to MODEL_RATES_PER_1M before running "
-            f"(known: {sorted(MODEL_RATES_PER_1M)})."
-        ) from None
-
-
-def _estimate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> float:
-    in_rate, out_rate = model_rates(model)
-    return round(
-        (prompt_tokens / 1_000_000.0) * in_rate
-        + (completion_tokens / 1_000_000.0) * out_rate,
-        6,
-    )
 
 
 def _lint_sigma_modifiers(sigma_yaml: str) -> list[str]:
@@ -481,7 +451,6 @@ def run_baseline_single_shot(
     start = time.perf_counter()
     api_key, resolved_model = load_openai_credentials()
     active_model = model or resolved_model
-    model_rates(active_model)  # fail before any API spend if cost can't be reported
     if client is None:
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY not found in environment or .env")
@@ -570,7 +539,6 @@ def run_baseline_single_shot(
             prompt_tokens=p_tok,
             completion_tokens=c_tok,
             total_tokens=t_tok,
-            estimated_cost_usd=_estimate_cost(active_model, p_tok, c_tok),
             latency_seconds=round(time.perf_counter() - start, 3),
             sanitization_alerts=san_alerts,
             proposal=proposal,
@@ -603,7 +571,6 @@ def run_agentic_closed_loop(
     start = time.perf_counter()
     api_key, resolved_model = load_openai_credentials()
     active_model = model or resolved_model
-    model_rates(active_model)  # fail before any API spend if cost can't be reported
     if client is None:
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY not found in environment or .env")
@@ -805,9 +772,6 @@ def run_agentic_closed_loop(
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
-            estimated_cost_usd=_estimate_cost(
-                active_model, prompt_tokens, completion_tokens
-            ),
             latency_seconds=round(time.perf_counter() - start, 3),
             sanitization_alerts=san_alerts,
             tool_trace=tool_trace,
@@ -828,9 +792,6 @@ def run_agentic_closed_loop(
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             total_tokens=total_tokens,
-            estimated_cost_usd=_estimate_cost(
-                active_model, prompt_tokens, completion_tokens
-            ),
             latency_seconds=round(time.perf_counter() - start, 3),
             sanitization_alerts=san_alerts,
             tool_trace=tool_trace,

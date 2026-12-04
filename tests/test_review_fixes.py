@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from detectforge.agent import model_rates, run_agentic_closed_loop, run_baseline_single_shot, run_offline_reference
+from detectforge.agent import run_offline_reference
 from detectforge.corpus import REFERENCE_RULES, SCENARIOS
 from detectforge.gate import evaluate_policy_gate
 from detectforge.sigma_metadata import CANONICAL_LOGSOURCE, canonicalize_sigma_metadata, metadata_problems
@@ -69,21 +69,6 @@ def test_gate_guardrails_use_the_same_dev_events_as_the_agent(monkeypatch):
     monkeypatch.setattr(gate, "log_source_events", lambda src, **kw: calls.append(kw) or real(src, **kw))
     run_offline_reference("SCN-01")
     assert calls and all(kw.get("split") == "dev" for kw in calls)
-
-
-class _ExplodingClient:
-    def __getattr__(self, name):
-        raise AssertionError("API client used for an unpriced model")
-
-
-def test_unknown_model_pricing_fails_before_any_api_call(monkeypatch):
-    monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")
-    with pytest.raises(ValueError, match="No pricing"):
-        model_rates("o9-ultra")
-    with pytest.raises(ValueError, match="No pricing"):
-        run_baseline_single_shot("SCN-01", model="o9-ultra", client=_ExplodingClient())
-    with pytest.raises(ValueError, match="No pricing"):
-        run_agentic_closed_loop("SCN-01", model="o9-ultra", client=_ExplodingClient())
 
 
 def test_cli_run_replaces_stale_bundle(tmp_path: Path, monkeypatch):

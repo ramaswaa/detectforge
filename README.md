@@ -4,12 +4,12 @@
 
 DetectForge is a proof-of-concept for **SecOps & Detection Engineering** that asks one question: when an LLM drafts a SIEM detection rule from a threat advisory, how do you know the rule is any good before it ships? Every rule, however it was produced, is replayed against attack, evasion and benign telemetry in a **deterministic Sigma replay sandbox**, graded on **held-out events** the model never saw, checked by a **deterministic, behavior-based policy gate**, and handed to a **human approval step** that verifies a keyed (HMAC-SHA256) gate attestation.
 
-It compares four ways of producing the rule: a naive single prompt, a single prompt with the same context the agent gets (schema, existing rules, sample benign logs), that prompt plus one compile-fix retry, and an OpenAI tool-calling agent that tests and revises its rule against dev events. On this synthetic corpus, **context does most of the work**: with gpt-4.1, a single prompt with context passed 14/25 held-out runs against the agent's 17/25, a gap too small to separate at this sample size, for about a tenth of the cost. The agent's loop clearly helps a smaller model (gpt-4.1-mini: 13/25 vs 3/25). See [Benchmark Results](#benchmark-results-held-out-v4-2026-12-03).
+It compares four ways of producing the rule: a naive single prompt, a single prompt with the same context the agent gets (schema, existing rules, sample benign logs), that prompt plus one compile-fix retry, and an OpenAI tool-calling agent that tests and revises its rule against dev events. On this synthetic corpus, **context does most of the work**: with gpt-4.1, a single prompt with context passed 14/25 held-out runs against the agent's 17/25, a gap too small to separate at this sample size. The agent's loop clearly helps a smaller model (gpt-4.1-mini: 13/25 vs 3/25). See [Benchmark Results](#benchmark-results-held-out-v4-2026-12-03).
 
 📖 **Prefer pictures?** Read the illustrated walkthrough: [animated web version](https://ramaswaa.github.io/detectforge/article/) · [Markdown version](docs/article/ARTICLE.md)
 
 ## Why This Matters (CISO + Practitioner View)
-- **CISO Outcome:** No autonomous SIEM changes: every rule is replay-tested, gated, and requires human sign-off, and the benchmark reports what each generation strategy costs per rule that passes. (Time savings versus a human detection engineer have not been measured.)
+- **CISO Outcome:** No autonomous SIEM changes: every rule is replay-tested, gated, and requires human sign-off, and the benchmark reports how often each generation strategy produces a rule that passes. (Time savings versus a human detection engineer have not been measured.)
 - **Detection Engineer Outcome:** Every generated Sigma rule is verified against authoritative SIEM field schemas (`cloudtrail`, `k8s_audit`, `github_audit`, `sysmon_process`) and replayed against attack, evasion, and benign noise telemetry before reaching human review.
 - **AI Security Boundary:** Threat advisories and log payloads (e.g., `userAgent`, `CommandLine`) are treated as **untrusted data**. Injection-like directives are heuristically quarantined and logged, but the real defense is the gate, which judges what a rule *does* rather than trusting the model: exclusions are identified from the parsed condition (not block names) and blocked if they match arbitrary values or most real telemetry; rules that fire on synthetic unrelated events, MITRE IDs absent from the bundled ATT&CK catalog, and hallucinated schema fields are blocked too.
 
@@ -72,19 +72,18 @@ Temperature defaults to 0.0 for single runs; the repeated benchmark uses 0.5 so 
 ## Benchmark Results (held-out v4, 2026-12-03)
 5 scenarios × 4 arms × 5 runs per model, temperature 0.5, graded by the policy gate on held-out v4 (no rule or prompt was tuned on v4). A pass means 100% held-out recall, 0 false positives, no unknown fields and no critical guardrail finding.
 
-| Arm | gpt-4.1-mini passes | cost | gpt-4.1 passes | cost |
-|---|---|---|---|---|
-| Naive single-shot | 1/25 | $0.04 | 2/25 | $0.19 |
-| Single-shot + context | 3/25 | $0.07 | 14/25 | $0.33 |
-| + 1 compile-fix retry | 6/25 | $0.12 | 12/25 | $0.50 |
-| Closed-loop agent | **13/25** | $0.85 | **17/25** | $3.57 |
+| Arm | gpt-4.1-mini passes | gpt-4.1 passes |
+|---|---|---|
+| Naive single-shot | 1/25 | 2/25 |
+| Single-shot + context | 3/25 | 14/25 |
+| + 1 compile-fix retry | 6/25 | 12/25 |
+| Closed-loop agent | **13/25** | **17/25** |
 
 Per scenario, agent passes (mini / gpt-4.1): SCN-01 2/5, 5/5 · SCN-02 5/5, 2/5 · SCN-03 5/5, 5/5 · SCN-04 0/5, 2/5 · SCN-05 1/5, 3/5.
 
 What this shows, and what it does not:
-- **Context is most of the value; the loop adds a modest amount on top.** With gpt-4.1, single-shot + context already reaches 14/25 at about a tenth of the agent's cost. With gpt-4.1-mini, whose single-shot rules often fail to parse, the agent is clearly ahead (13 vs 3, Fisher p≈0.005; vs the compile-fix arm 13 vs 6, p≈0.08).
+- **Context is most of the value; the loop adds a modest amount on top.** With gpt-4.1, single-shot + context already reaches 14/25 with a single model call. With gpt-4.1-mini, whose single-shot rules often fail to parse, the agent is clearly ahead (13 vs 3, Fisher p≈0.005; vs the compile-fix arm 13 vs 6, p≈0.08).
 - **Sample size is small.** 25 runs per arm cannot separate 17 from 14 (p≈0.56). Treat differences under ~8 passes as noise.
-- **Cost per passing rule:** mini agent ≈ $0.07, gpt-4.1 agent ≈ $0.21, gpt-4.1 context single-shot ≈ $0.02.
 - **Observed failure modes:** without enforcement the agent would finish without testing (fixed: the harness requires `ready_to_submit`); with full per-event feedback it patches individual dev values instead of generalizing (mitigated by the hidden dev check); it still over-fits JSON layout in key-policy regexes (SCN-05) and over-matches shell commands (SCN-04).
 - **Harness change after this run: submit the best rule, not the last.** The runs above submitted the agent's last tested rule when it ran out of turns. The harness now submits the best rule it tested, ranked by dev-only signals (`candidate_rank`). Re-selecting from the rules these same runs tested (no new API calls, agent behaviour unchanged) moves gpt-4.1-mini from 13/25 to 16/25, all in SCN-01; gpt-4.1 is unchanged at 17/25 because its last rule was always its best. The table keeps the originally measured numbers.
 - **Small synthetic corpus, one model family.** These numbers say how the pattern behaves on this corpus, not how it would perform on production telemetry.
@@ -94,12 +93,12 @@ Raw per-run artifacts: `results/<model>/audit_eval.jsonl` and `results/<model>/r
 ### Confirmation run (held-out v5, gpt-4.1-mini, 15 runs per arm, current harness)
 Run after the best-not-last change, on held-out v5, which no rule had been graded on before (except a totals-only difficulty check):
 
-| Arm | Passes | Cost |
-|---|---|---|
-| Naive single-shot | 0/75 | $0.12 |
-| Single-shot + context | 7/75 | $0.21 |
-| + 1 compile-fix retry | 10/75 | $0.35 |
-| Closed-loop agent | **40/75** | $2.18 |
+| Arm | Passes |
+|---|---|
+| Naive single-shot | 0/75 |
+| Single-shot + context | 7/75 |
+| + 1 compile-fix retry | 10/75 |
+| Closed-loop agent | **40/75** |
 
 The agent's lead over every baseline is statistically clear for this model (Fisher exact p < 0.001 against each). Six agent runs in SCN-05 failed because the OpenAI account ran out of credits mid-run; they count as failures, so 40/75 slightly understates the agent (40/69 excluding them). Per scenario, agent passes: SCN-01 12/15, SCN-02 8/15, SCN-03 15/15, SCN-04 1/15, SCN-05 4/15 (of 9 that ran). SCN-04 (shell command lines) remains the weak spot. gpt-4.1 was not rerun at 15 runs; its 5-run result above (agent 17/25 vs context 14/25) remains inconclusive.
 

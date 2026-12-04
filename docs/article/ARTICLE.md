@@ -148,11 +148,11 @@ The gate grades **only** on held-out events. Once I'd looked at *why* rules miss
 
 > *Tonight's guests: one prompt that writes a rule in one go, and an agent that writes, tests and rewrites.*
 
-**Single-Shot:** I'm one API call. I cost about two cents. Give me the schema, the existing rules and some benign samples, and with gpt-4.1 I passed 14 out of 25.
+**Single-Shot:** I'm one API call. Give me the schema, the existing rules and some benign samples, and with gpt-4.1 I passed 14 out of 25.
 
 **Agent:** And I passed 17.
 
-**Single-Shot:** With 25 runs each, 17 vs 14 is a coin flip with extra steps. p ≈ 0.56. And you cost ten times as much.
+**Single-Shot:** With 25 runs each, 17 vs 14 is a coin flip with extra steps. p ≈ 0.56. And I did it in one call, no loop.
 
 **Agent:** Fine, but put us both on the small model. You got **10 out of 75**, even with a compile-fix retry. I got **40 out of 75**.
 
@@ -205,7 +205,7 @@ A **pass** means the rule caught 100% of held-out attacks, flagged 0 held-out be
 - Grade on data the model has **never** seen. Once you've analysed it, **retire it**.
 - Per-event feedback teaches memorisation. **Hide part of dev** and report only counts.
 - **The harness, not the prompt,** decides when the agent is finished, and it submits the **best** rule, not the last.
-- Always run a **single-shot + context** baseline. Sometimes it's 90% of the agent for 10% of the cost.
+- Always run a **single-shot + context** baseline. Sometimes it gets most of the way there.
 - Repeat every run and test for significance. **Five runs can't tell 17 from 14.**
 - No rule reaches the SIEM without a **human**.
 
@@ -215,9 +215,9 @@ A **pass** means the rule caught 100% of held-out attacks, flagged 0 held-out be
 
 ```bash
 git clone https://github.com/ramaswaa/detectforge.git && cd detectforge
-.venv/bin/pytest -v tests                              # 73 tests, no API key needed
+.venv/bin/pytest -v tests                              # 72 tests, no API key needed
 PYTHONPATH=src .venv/bin/python -m detectforge.cli demo  # offline reference run
-./run_eval.sh                                            # live benchmark (needs OPENAI_API_KEY; costs money!)
+./run_eval.sh                                            # live benchmark (needs OPENAI_API_KEY)
 ```
 
 More detail is in the [README](../../README.md).
