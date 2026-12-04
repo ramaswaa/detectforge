@@ -2,7 +2,7 @@
 
 **LLM-drafted Sigma rules, checked by attack replay and a deterministic gate before a human approves them**
 
-DetectForge is a proof-of-concept for **SecOps & Detection Engineering** that asks one question: when an LLM drafts a SIEM detection rule from a threat advisory, how do you know the rule is any good before it ships? Every rule, however it was produced, is replayed against attack, evasion and benign telemetry in a **deterministic Sigma replay sandbox**, graded on **held-out events** the model never saw, checked by a **deterministic, behavior-based policy gate**, and handed to a **human approval step** with an SHA-256 integrity checksum.
+DetectForge is a proof-of-concept for **SecOps & Detection Engineering** that asks one question: when an LLM drafts a SIEM detection rule from a threat advisory, how do you know the rule is any good before it ships? Every rule, however it was produced, is replayed against attack, evasion and benign telemetry in a **deterministic Sigma replay sandbox**, graded on **held-out events** the model never saw, checked by a **deterministic, behavior-based policy gate**, and handed to a **human approval step** that verifies a keyed (HMAC-SHA256) gate attestation.
 
 It compares four ways of producing the rule: a naive single prompt, a single prompt with the same context the agent gets (schema, existing rules, sample benign logs), that prompt plus one compile-fix retry, and an OpenAI tool-calling agent that tests and revises its rule against dev events. On this synthetic corpus, **context does most of the work**: with gpt-4.1, a single prompt with context passed 14/25 held-out runs against the agent's 17/25, a gap too small to separate at this sample size, for about a tenth of the cost. The agent's loop clearly helps a smaller model (gpt-4.1-mini: 13/25 vs 3/25). See [Benchmark Results](#benchmark-results-held-out-v4-2026-12-03).
 
@@ -29,14 +29,16 @@ Untrusted Threat Brief + Logs
         │
         ▼
 [gate.py]        ──► Independent Deterministic Policy Gate + 6 Adversarial Gate Controls
-        │             Checks: Schema fields, syntax, MITRE alignment, safety rules, 100% recall, 0% FP
+        │             Checks: Schema fields, syntax, MITRE alignment, canonical logsource + ATT&CK tags,
+                      safety rules, 100% recall, 0% FP
         ▼
 [report.py]      ──► CISO + Practitioner HTML Dashboard, Secret-Redacted JSONL Audit,
-                      & SHA-256 Draft PR Bundle (`detectforge approve` HITL sign-off)
+                      & HMAC-attested Draft PR Bundle (`approve` HITL sign-off, `verify` before deploy)
 ```
 
 ## Known Limitations
-- **Approval hash is an integrity checksum, not a signature.** It detects accidental edits between gate and approval; anyone who edits the YAML can recompute it, and `--approver` is unauthenticated. Production needs HMAC/signing + identity (e.g. signed commits + CODEOWNERS).
+- **Approval signing is symmetric (HMAC), and approvers are not authenticated.** The gate signs each bundle's rule, metrics and metadata with HMAC-SHA256 under a local key (`$DETECTFORGE_GATE_KEY`, or a 0600 file at `~/.config/detectforge/gate.key`, created on first use). `approve` refuses edited, unsigned or already-approved bundles, and signs the approver and timestamp. `verify` checks the whole chain before deploy. This stops anyone *without the key* from editing a rule or metrics and recomputing the hash. But the gate and approvers share one key, so whoever holds it can mint both. `--approver` is also just a name typed by the key holder. Production needs asymmetric signatures (KMS / Sigstore), with separate gate and approver keys tied to real identities (signed commits + CODEOWNERS).
+- **Sigma metadata is normalized, not judged.** Models wrote `logsource:` inconsistently (SCN-03 alone had 10 variants, SCN-04 used `linux`, `endpoint` or `generic`) and none of the 102 gate-passing rules in the stored runs carried `attack.tXXXX` tags. Replay ignores both, but SIEM pipelines route on them. The harness now rewrites them to SigmaHQ conventions before the gate (`sigma_metadata.py`), and the gate verifies them. Re-gating all 400 stored rules changed no verdicts.
 - **Injection detection is heuristic.** Patterns will miss novel phrasing; that is why the gate checks rule behavior independently.
 - **Small synthetic corpus.** 38 events per scenario (22 dev + 16 held-out); a pilot should replay real historical telemetry.
 - **Sigma subset.** The replay engine implements a subset of Sigma; rules are not yet cross-checked with pySigma backends.
@@ -124,6 +126,7 @@ PYTHONPATH=src .venv/bin/python -m detectforge.cli --env-file /path/to/.env eval
 ```bash
 PYTHONPATH=src .venv/bin/python -m detectforge.cli run --scenario SCN-05 --mode agentic
 PYTHONPATH=src .venv/bin/python -m detectforge.cli approve --bundle results/pr_bundle_SCN-05.json --approver soc-lead@acme.corp
+PYTHONPATH=src .venv/bin/python -m detectforge.cli verify --bundle results/pr_bundle_SCN-05.json   # deploy-side check
 ```
 
 ## Scenarios Covered

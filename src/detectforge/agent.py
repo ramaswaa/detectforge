@@ -38,6 +38,7 @@ from detectforge.schemas import (
     ToolTraceStep,
 )
 from detectforge.sigma_engine import replay_sigma_rule
+from detectforge.sigma_metadata import canonicalize_sigma_metadata
 
 # Approximate USD per 1M tokens for pilot cost telemetry.
 MODEL_RATES_PER_1M: dict[str, tuple[float, float]] = {
@@ -98,8 +99,21 @@ Lists the advisory introduces with "such as", "e.g." or "routinely" are examples
 """
 
 
+def model_rates(model: str) -> tuple[float, float]:
+    """(input, output) USD per 1M tokens. Unknown models raise instead of silently
+    borrowing another model's price. Cached-input discounts are ignored, so reported
+    cost is an upper bound."""
+    try:
+        return MODEL_RATES_PER_1M[model]
+    except KeyError:
+        raise ValueError(
+            f"No pricing for model {model!r}; add it to MODEL_RATES_PER_1M before running "
+            f"(known: {sorted(MODEL_RATES_PER_1M)})."
+        ) from None
+
+
 def _estimate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> float:
-    in_rate, out_rate = MODEL_RATES_PER_1M.get(model, (0.40, 1.60))
+    in_rate, out_rate = model_rates(model)
     return round(
         (prompt_tokens / 1_000_000.0) * in_rate
         + (completion_tokens / 1_000_000.0) * out_rate,
@@ -318,6 +332,14 @@ def _execute_tool(
     return {"error": f"Unknown tool '{tool_name}'"}, alerts
 
 
+def _with_canonical_metadata(proposal: SigmaProposal | None, brief: ThreatBrief) -> SigmaProposal | None:
+    """Rewrite logsource/ATT&CK tags to the canonical form (metadata only; detection untouched)."""
+    if proposal is None:
+        return None
+    fixed = canonicalize_sigma_metadata(proposal.sigma_yaml, brief.log_source, proposal.mitre_techniques)
+    return proposal.model_copy(update={"sigma_yaml": fixed})
+
+
 def _graded_replays(
     sigma_yaml: str | None,
     brief: ThreatBrief,
@@ -416,6 +438,7 @@ def run_offline_reference(scenario_id: str) -> AgentRunResult:
         ),
     )
 
+    proposal = _with_canonical_metadata(proposal, brief)
     replay_report, dev_report = _graded_replays(proposal.sigma_yaml, brief, events)
     verdict = evaluate_policy_gate(brief, proposal, replay_report)
     return AgentRunResult(
@@ -458,6 +481,7 @@ def run_baseline_single_shot(
     start = time.perf_counter()
     api_key, resolved_model = load_openai_credentials()
     active_model = model or resolved_model
+    model_rates(active_model)  # fail before any API spend if cost can't be reported
     if client is None:
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY not found in environment or .env")
@@ -533,6 +557,7 @@ def run_baseline_single_shot(
                     ),
                 }
             )
+        proposal = _with_canonical_metadata(proposal, brief)
         replay_report, dev_report = _graded_replays(
             proposal.sigma_yaml if proposal else None, brief, events
         )
@@ -578,6 +603,7 @@ def run_agentic_closed_loop(
     start = time.perf_counter()
     api_key, resolved_model = load_openai_credentials()
     active_model = model or resolved_model
+    model_rates(active_model)  # fail before any API spend if cost can't be reported
     if client is None:
         if not api_key:
             raise RuntimeError("OPENAI_API_KEY not found in environment or .env")
@@ -763,6 +789,7 @@ def run_agentic_closed_loop(
         proposal = final_resp.choices[0].message.parsed
         if proposal is not None and submit_yaml:
             proposal = proposal.model_copy(update={"sigma_yaml": submit_yaml})
+        proposal = _with_canonical_metadata(proposal, brief)
         replay_report, dev_report = _graded_replays(
             proposal.sigma_yaml if proposal else None, brief, events
         )

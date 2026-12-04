@@ -10,6 +10,13 @@ from detectforge.corpus import REFERENCE_RULES, SCENARIOS, dev_events, holdout_e
 from detectforge.schemas import SigmaProposal
 
 
+
+def _detection(sigma_yaml: str):
+    """Which rule was submitted: compare detection logic (metadata is canonicalized by the harness)."""
+    import yaml
+
+    return yaml.safe_load(sigma_yaml)["detection"]
+
 def _tool_msg(name: str, args: dict, call_id: str):
     tc = SimpleNamespace(id=call_id, function=SimpleNamespace(name=name, arguments=json.dumps(args)))
     return SimpleNamespace(content="", tool_calls=[tc])
@@ -106,7 +113,7 @@ def test_agent_cannot_finish_without_validating(monkeypatch) -> None:
     assert res.harness_nudges == 1
     assert res.iterations_used == 1
     assert res.submitted_ready_rule is True
-    assert res.proposal.sigma_yaml == ref  # untested YAML from the final step is replaced
+    assert _detection(res.proposal.sigma_yaml) == _detection(ref)  # untested YAML from the final step is replaced
     nudge = client.create_calls[2][-1]["content"]
     assert "not validated" in nudge
     assert res.gate_verdict.passed
@@ -137,7 +144,7 @@ def test_agent_out_of_turns_submits_last_tested_rule(monkeypatch) -> None:
     client = _ScriptedClient(script, _proposal("title: other\n"))
     res = run_agentic_closed_loop("SCN-01", client=client, max_tool_turns=3)
     assert res.submitted_ready_rule is False
-    assert res.proposal.sigma_yaml == overfit
+    assert _detection(res.proposal.sigma_yaml) == _detection(overfit)
 
 
 def test_out_of_turns_submits_best_rule_not_last(monkeypatch) -> None:
@@ -151,7 +158,7 @@ def test_out_of_turns_submits_best_rule_not_last(monkeypatch) -> None:
     client = _ScriptedClient(script, _proposal("title: other\n"))
     res = run_agentic_closed_loop("SCN-01", client=client, max_tool_turns=2)
     assert res.iterations_used == 2
-    assert res.proposal.sigma_yaml == overfit  # the better, earlier rule, not the broken last one
+    assert _detection(res.proposal.sigma_yaml) == _detection(overfit)  # the better, earlier rule, not the broken last one
     assert res.submitted_ready_rule is False
 
 

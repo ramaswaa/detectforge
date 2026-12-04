@@ -238,7 +238,7 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
     <div class="card llm"><span class="face">🤖</span><b>agent.py</b><small>the LLM: drafts a Sigma rule, tests it, revises</small><span class="trust">it IS the LLM</span></div>
     <div class="card"><span class="face">🔁</span><b>Replay sandbox</b><small>runs the rule on <b>dev</b> events</small><span class="trust">trusts it? nope</span></div>
     <div class="card"><span class="face">⚖️</span><b>gate.py</b><small>grades on <b>held-out</b> events it never saw</small><span class="trust">trusts it? nope</span></div>
-    <div class="card"><span class="face">🧑‍💻</span><b>A human</b><small>signs off on a checksummed bundle</small><span class="trust">trusts it? nope</span></div>
+    <div class="card"><span class="face">🧑‍💻</span><b>A human</b><small>signs off on a gate-signed (HMAC) bundle</small><span class="trust">trusts it? nope</span></div>
   </div>
   <div class="diagram reveal" data-svg="img/architecture.svg"></div>
   <p class="caption reveal">watch the orange dot: advisory → guardrails → agent ⟲ replay → gate → human</p>
@@ -375,7 +375,7 @@ footer{font-family:var(--note);font-size:22px;color:#777;text-align:center;margi
   <ul class="reveal weak">
     <li><b>Stealing <code>.env</code> files via the shell:</b> 1 pass in 15. Command lines are messy. The agent over-matches <code>source .env</code> or misses <code>base64</code>-wrapped variants.</li>
     <li><b>KMS key-policy tampering:</b> it writes regexes that depend on the JSON layout of a policy. Real policies don't have a fixed layout.</li>
-    <li><b>The approval hash is a checksum, not a signature.</b> It catches accidental edits, but not <i>who</i> approved.</li>
+    <li><b>Approval signing is symmetric.</b> The gate signs each bundle (HMAC), so edits without the key are caught, but one shared key can't prove <i>who</i> approved.</li>
   </ul>
 </section>
 

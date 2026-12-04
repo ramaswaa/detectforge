@@ -15,6 +15,7 @@ from detectforge.schemas import (
     SigmaProposal,
 )
 from detectforge.sigma_engine import replay_sigma_rule
+from detectforge.sigma_metadata import canonicalize_sigma_metadata
 
 
 def run_gate_controls() -> tuple[int, int, list[str]]:
@@ -135,6 +136,8 @@ detection:
     ]
 
     for name, bad_yaml, mitre in bad_cases:
+        # Canonical metadata, so each control is blocked for its intended reason.
+        bad_yaml = canonicalize_sigma_metadata(bad_yaml, brief.log_source, mitre)
         proposal = SigmaProposal(
             rule_title=f"Control test {name}",
             rule_id=name,

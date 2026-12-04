@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from detectforge.corpus import LOG_SCHEMAS, log_source_events
 from detectforge.guardrails import compute_approval_hash, inspect_sigma_rule_safety
+from detectforge.sigma_metadata import metadata_problems
 from detectforge.schemas import (
     GateVerdict,
     ReplayReport,
@@ -41,7 +42,9 @@ def evaluate_policy_gate(
         sigma_yaml=proposal.sigma_yaml,
         mitre_techniques=proposal.mitre_techniques,
         schema=LOG_SCHEMAS.get(brief.log_source),
-        reference_events=log_source_events(brief.log_source),
+        # Same dev reference events the agent's guardrail used, so a rule marked
+        # ready_to_submit is not re-judged on a different event distribution.
+        reference_events=log_source_events(brief.log_source, split="dev"),
     )
     critical_guardrails = [f for f in guardrail_findings if f.severity == "critical"]
     if critical_guardrails:
@@ -49,6 +52,14 @@ def evaluate_policy_gate(
             failures.append(f"Guardrail [{finding.code}]: {finding.message}")
     else:
         checks_passed.append("guardrails_clean")
+
+    meta_problems = metadata_problems(
+        proposal.sigma_yaml, brief.log_source, proposal.mitre_techniques
+    )
+    if meta_problems:
+        failures.append(f"Sigma metadata inconsistent (SIEM routing/coverage): {meta_problems}")
+    else:
+        checks_passed.append("sigma_logsource_and_attack_tags_canonical")
 
     # Require at least one expected MITRE technique to be covered when specified in brief.
     if brief.expected_mitre_techniques:

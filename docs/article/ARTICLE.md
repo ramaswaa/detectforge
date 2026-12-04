@@ -39,7 +39,7 @@ There are five characters, and each one has exactly one job:
 | `agent.py` | the LLM: drafts a Sigma rule, tests it, revises it | (it *is* the LLM) |
 | Replay sandbox | runs a rule against **dev** events and reports what it caught | ❌ |
 | `gate.py` | grades the final rule on **held-out** events it has never seen | ❌ |
-| Human | signs off on a checksummed bundle | ❌ |
+| Human | signs off on a gate-signed (HMAC) bundle | ❌ |
 
 > ✏️ **Notice anything?** Only one box in the system trusts the LLM, and it's the LLM.
 
@@ -195,7 +195,7 @@ A **pass** means the rule caught 100% of held-out attacks, flagged 0 held-out be
 
 - **SCN-04 (stealing `.env` files via the shell):** 1 pass in 15. Command lines are messy. The agent over-matches things like `source .env` or under-matches `base64`-wrapped variants.
 - **SCN-05 (KMS key-policy tampering):** the agent writes regexes that depend on the exact JSON layout of a policy, and real policies don't have a fixed layout.
-- **The approval hash is a checksum, not a signature.** It catches accidental edits, but it can't tell you *who* approved the rule.
+- **Approval signing is symmetric.** The gate signs each bundle with HMAC-SHA256 and `verify` checks it before deploy, so nobody without the key can quietly edit a rule. But one shared key signs both the gate and the approver, and it still can't prove *who* approved the rule. Production needs per-person asymmetric signatures.
 
 ---
 
@@ -215,7 +215,7 @@ A **pass** means the rule caught 100% of held-out attacks, flagged 0 held-out be
 
 ```bash
 git clone https://github.com/ramaswaa/detectforge.git && cd detectforge
-.venv/bin/pytest -v tests                              # 48 tests, no API key needed
+.venv/bin/pytest -v tests                              # 73 tests, no API key needed
 PYTHONPATH=src .venv/bin/python -m detectforge.cli demo  # offline reference run
 ./run_eval.sh                                            # live benchmark (needs OPENAI_API_KEY; costs money!)
 ```
