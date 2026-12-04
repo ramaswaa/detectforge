@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SigmaSeal: replay-test, gate and seal LLM-written Sigma detection rules</title>
+<meta name="description" content="SigmaSeal is an open-source detection-as-code pipeline that replay-tests LLM-written Sigma rules on held-out attacks, gates them deterministically, and requires a signed human approval before they reach a SIEM.">
+<meta name="keywords" content="SigmaSeal, Sigma rules, detection engineering, detection-as-code, SIEM, LLM, AI agents, LLM evaluation, OpenAI, MITRE ATT&amp;CK, SOC">
+<meta name="author" content="Arun Ramaswamy">
+<link rel="canonical" href="https://ramaswaa.github.io/sigmaseal/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SigmaSeal: a trust pipeline for AI-written detection rules">
+<meta property="og:description" content="Replay-tested on unseen attacks, gated deterministically, sealed by a signed human approval. Open source.">
+<meta property="og:url" content="https://ramaswaa.github.io/sigmaseal/">
+<meta property="og:image" content="https://ramaswaa.github.io/sigmaseal/article/img/og-cover.png">
+<meta property="og:site_name" content="SigmaSeal">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ramaswaa.github.io/sigmaseal/article/img/og-cover.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareSourceCode","name":"SigmaSeal","description":"Open-source detection-as-code pipeline that replay-tests LLM-written Sigma rules on held-out attacks, gates them deterministically, and requires a signed human approval.","codeRepository":"https://github.com/ramaswaa/sigmaseal","programmingLanguage":"Python","author":{"@type":"Person","name":"Arun Ramaswamy"},"keywords":"Sigma, detection engineering, SIEM, LLM evaluation, AI agents"}</script>
+<style>
+body{margin:0;background:#0b1220;color:#e8eefc;font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.6}
+main{max-width:820px;margin:0 auto;padding:56px 24px}
+.k{color:#7dd3fc;letter-spacing:.14em;text-transform:uppercase;font-size:14px;font-weight:700}
+h1{font-size:44px;line-height:1.15;margin:8px 0 12px}h1 span{color:#34d399}
+p{color:#c4cee3;font-size:18px} h2{margin-top:40px}
+img{width:100%;border-radius:12px;border:1px solid #2a3756;margin:24px 0}
+a{color:#7dd3fc} .btn{display:inline-block;margin:8px 12px 0 0;padding:12px 18px;border-radius:10px;background:#34d399;color:#0b1220;font-weight:700;text-decoration:none}
+.btn.alt{background:#131c30;color:#e8eefc;border:1px solid #2a3756}
+table{border-collapse:collapse;width:100%;font-size:17px}td,th{border-bottom:1px solid #2a3756;padding:8px;text-align:left}
+code{background:#131c30;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body><main>
+<div class="k">Detection-as-code × LLMs</div>
+<h1>Sigma<span>Seal</span>: a trust pipeline for AI-written detection rules</h1>
+<p>SigmaSeal is an open-source pipeline that does not trust an LLM's draft. Every Sigma rule, however it was written, is <b>replay-tested</b> on held-out attack, evasion and benign events the model never saw, <b>gated</b> by deterministic checks on what the rule actually does, and <b>sealed</b> by a signed human approval before it can reach a SIEM.</p>
+<a class="btn" href="article/">Read the illustrated walkthrough</a><a class="btn alt" href="https://github.com/ramaswaa/sigmaseal">View the code on GitHub</a>
+<img src="article/img/og-cover.png" alt="SigmaSeal pipeline: LLM draft, replay on unseen attacks, deterministic gate, signed human approval">
+<h2>Results (gpt-4.1-mini, held-out events, 75 runs per method)</h2>
+<table><tr><th>Method</th><th>Rules that passed the gate</th></tr>
+<tr><td>Naive single prompt</td><td>0 / 75</td></tr>
+<tr><td>Prompt + context</td><td>7 / 75</td></tr>
+<tr><td>Context + compile-fix retry</td><td>10 / 75</td></tr>
+<tr><td><b>Test-and-revise agent</b></td><td><b>40 / 75</b> (p &lt; 0.001 vs each)</td></tr></table>
+<p>On gpt-4.1 (a different, earlier held-out set, 25 runs each) a single prompt with context passed 14/25 and the agent 17/25: not a significant gap. The corpus is synthetic and small; read these as a pattern, not production performance.</p>
+<h2>What it covers</h2>
+<p>AWS IAM PassRole Lambda backdoors, Kubernetes container escapes, GitHub Actions workflow tampering, coding agents stealing <code>.env</code> secrets, and KMS key-policy tampering, across CloudTrail, Kubernetes audit, GitHub audit and Linux process logs.</p>
+</main></body></html>
