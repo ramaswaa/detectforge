@@ -21,13 +21,13 @@ import secrets
 from pathlib import Path
 from typing import Any
 
-KEY_ENV = "DETECTFORGE_GATE_KEY"
-KEY_FILE_ENV = "DETECTFORGE_GATE_KEY_FILE"
-DEFAULT_KEY_FILE = Path.home() / ".config" / "detectforge" / "gate.key"
+KEY_ENV = "SIGMASEAL_GATE_KEY"
+KEY_FILE_ENV = "SIGMASEAL_GATE_KEY_FILE"
+DEFAULT_KEY_FILE = Path.home() / ".config" / "sigmaseal" / "gate.key"
 MIN_KEY_BYTES = 32
 
-GATE_DOMAIN = "detectforge/gate-attestation/v1"
-APPROVAL_DOMAIN = "detectforge/human-approval/v1"
+GATE_DOMAIN = "sigmaseal/gate-attestation/v1"
+APPROVAL_DOMAIN = "sigmaseal/human-approval/v1"
 ALG = "HMAC-SHA256"
 
 # Bundle fields the gate attests to. Editing any of them invalidates the bundle.
@@ -63,9 +63,9 @@ def _decode_key(raw: str) -> bytes:
 
 
 def load_gate_key(create: bool = True) -> bytes:
-    """Return the signing key from $DETECTFORGE_GATE_KEY, or a 0600 key file.
+    """Return the signing key from $SIGMASEAL_GATE_KEY, or a 0600 key file.
 
-    The key file is $DETECTFORGE_GATE_KEY_FILE or ~/.config/detectforge/gate.key.
+    The key file is $SIGMASEAL_GATE_KEY_FILE or ~/.config/sigmaseal/gate.key.
     It is created with a fresh random key on first use when `create` is true.
     """
     env_value = os.environ.get(KEY_ENV)
@@ -88,7 +88,7 @@ def load_gate_key(create: bool = True) -> bytes:
 
 def key_id(key: bytes) -> str:
     """Short public fingerprint of a key, so verifiers can tell which key signed."""
-    return hashlib.sha256(b"detectforge/key-id\n" + key).hexdigest()[:16]
+    return hashlib.sha256(b"sigmaseal/key-id\n" + key).hexdigest()[:16]
 
 
 def _mac(key: bytes, domain: str, payload: dict[str, Any]) -> str:

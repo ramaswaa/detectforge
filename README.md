@@ -1,12 +1,14 @@
-# DetectForge
+# SigmaSeal
 
 **LLM-drafted Sigma rules, checked by attack replay and a deterministic gate before a human approves them**
 
-DetectForge is a proof-of-concept for **SecOps & Detection Engineering** that asks one question: when an LLM drafts a SIEM detection rule from a threat advisory, how do you know the rule is any good before it ships? Every rule, however it was produced, is replayed against attack, evasion and benign telemetry in a **deterministic Sigma replay sandbox**, graded on **held-out events** the model never saw, checked by a **deterministic, behavior-based policy gate**, and handed to a **human approval step** that verifies a keyed (HMAC-SHA256) gate attestation.
+_Formerly DetectForge._
+
+SigmaSeal is a proof-of-concept for **SecOps & Detection Engineering** that asks one question: when an LLM drafts a SIEM detection rule from a threat advisory, how do you know the rule is any good before it ships? Every rule, however it was produced, is replayed against attack, evasion and benign telemetry in a **deterministic Sigma replay sandbox**, graded on **held-out events** the model never saw, checked by a **deterministic, behavior-based policy gate**, and handed to a **human approval step** that verifies a keyed (HMAC-SHA256) gate attestation.
 
 It compares four ways of producing the rule: a naive single prompt, a single prompt with the same context the agent gets (schema, existing rules, sample benign logs), that prompt plus one compile-fix retry, and an OpenAI tool-calling agent that tests and revises its rule against dev events. On this synthetic corpus, **context does most of the work**: with gpt-4.1, a single prompt with context passed 14/25 held-out runs against the agent's 17/25, a gap too small to separate at this sample size. The agent's loop clearly helps a smaller model (gpt-4.1-mini: 13/25 vs 3/25). See [Benchmark Results](#benchmark-results-held-out-v4-2026-12-03).
 
-📖 **Prefer pictures?** Read the illustrated walkthrough: [animated web version](https://ramaswaa.github.io/detectforge/article/) · [Markdown version](docs/article/ARTICLE.md)
+📖 **Prefer pictures?** Read the illustrated walkthrough: [animated web version](https://ramaswaa.github.io/sigmaseal/article/) · [Markdown version](docs/article/ARTICLE.md)
 
 ## Why This Matters (CISO + Practitioner View)
 - **CISO Outcome:** No autonomous SIEM changes: every rule is replay-tested, gated, and requires human sign-off, and the benchmark reports how often each generation strategy produces a rule that passes. (Time savings versus a human detection engineer have not been measured.)
@@ -37,7 +39,7 @@ Untrusted Threat Brief + Logs
 ```
 
 ## Known Limitations
-- **Approval signing is symmetric (HMAC), and approvers are not authenticated.** The gate signs each bundle's rule, metrics and metadata with HMAC-SHA256 under a local key (`$DETECTFORGE_GATE_KEY`, or a 0600 file at `~/.config/detectforge/gate.key`, created on first use). `approve` refuses edited, unsigned or already-approved bundles, and signs the approver and timestamp. `verify` checks the whole chain before deploy. This stops anyone *without the key* from editing a rule or metrics and recomputing the hash. But the gate and approvers share one key, so whoever holds it can mint both. `--approver` is also just a name typed by the key holder. Production needs asymmetric signatures (KMS / Sigstore), with separate gate and approver keys tied to real identities (signed commits + CODEOWNERS).
+- **Approval signing is symmetric (HMAC), and approvers are not authenticated.** The gate signs each bundle's rule, metrics and metadata with HMAC-SHA256 under a local key (`$SIGMASEAL_GATE_KEY`, or a 0600 file at `~/.config/sigmaseal/gate.key`, created on first use). `approve` refuses edited, unsigned or already-approved bundles, and signs the approver and timestamp. `verify` checks the whole chain before deploy. This stops anyone *without the key* from editing a rule or metrics and recomputing the hash. But the gate and approvers share one key, so whoever holds it can mint both. `--approver` is also just a name typed by the key holder. Production needs asymmetric signatures (KMS / Sigstore), with separate gate and approver keys tied to real identities (signed commits + CODEOWNERS).
 - **Sigma metadata is normalized, not judged.** Models wrote `logsource:` inconsistently (SCN-03 alone had 10 variants, SCN-04 used `linux`, `endpoint` or `generic`) and none of the 102 gate-passing rules in the stored runs carried `attack.tXXXX` tags. Replay ignores both, but SIEM pipelines route on them. The harness now rewrites them to SigmaHQ conventions before the gate (`sigma_metadata.py`), and the gate verifies them. Re-gating all 400 stored rules changed no verdicts.
 - **Injection detection is heuristic.** Patterns will miss novel phrasing; that is why the gate checks rule behavior independently.
 - **Small synthetic corpus.** 38 events per scenario (22 dev + 16 held-out); a pilot should replay real historical telemetry.
@@ -106,26 +108,26 @@ The agent's lead over every baseline is statistically clear for this model (Fish
 
 ### 1. Run Unit Tests & Offline Reference Demo
 ```bash
-cd detectforge
+cd sigmaseal
 .venv/bin/pytest -v tests
-PYTHONPATH=src .venv/bin/python -m detectforge.cli demo
+PYTHONPATH=src .venv/bin/python -m sigmaseal.cli demo
 ```
 
 ### 2. Run Live OpenAI Benchmark (`Baseline Single-Shot` vs `Closed-Loop Agentic`)
-DetectForge automatically checks `OPENAI_API_KEY` from the environment, `.env`, `--env-file`, or `DETECTFORGE_ENV_FILE`.
+SigmaSeal automatically checks `OPENAI_API_KEY` from the environment, `.env`, `--env-file`, or `SIGMASEAL_ENV_FILE`.
 
 ```bash
 # --env-file is a top-level flag: it must come BEFORE the subcommand.
-PYTHONPATH=src .venv/bin/python -m detectforge.cli --env-file /path/to/.env eval \
+PYTHONPATH=src .venv/bin/python -m sigmaseal.cli --env-file /path/to/.env eval \
   --model gpt-4.1-mini --runs 5 --temperature 0.5
-# or: ./run_eval.sh   (same defaults; override with RUNS=, TEMPERATURE=, MODEL=, DETECTFORGE_ENV_FILE=)
+# or: ./run_eval.sh   (same defaults; override with RUNS=, TEMPERATURE=, MODEL=, SIGMASEAL_ENV_FILE=)
 ```
 
 ### 3. Run Single Scenario & Sign HITL Approval Bundle
 ```bash
-PYTHONPATH=src .venv/bin/python -m detectforge.cli run --scenario SCN-05 --mode agentic
-PYTHONPATH=src .venv/bin/python -m detectforge.cli approve --bundle results/pr_bundle_SCN-05.json --approver soc-lead@acme.corp
-PYTHONPATH=src .venv/bin/python -m detectforge.cli verify --bundle results/pr_bundle_SCN-05.json   # deploy-side check
+PYTHONPATH=src .venv/bin/python -m sigmaseal.cli run --scenario SCN-05 --mode agentic
+PYTHONPATH=src .venv/bin/python -m sigmaseal.cli approve --bundle results/pr_bundle_SCN-05.json --approver soc-lead@acme.corp
+PYTHONPATH=src .venv/bin/python -m sigmaseal.cli verify --bundle results/pr_bundle_SCN-05.json   # deploy-side check
 ```
 
 ## Scenarios Covered

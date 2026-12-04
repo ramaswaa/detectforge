@@ -2,7 +2,7 @@
 
 ### An LLM agent that writes SIEM detection rules, and the replay tests, gate and human sign-off that decide whether a rule ships
 
-> *A brain-friendly walkthrough of DetectForge. Plenty of pictures, a few puzzles, some arguing. Allow about 15 minutes.*
+> *A brain-friendly walkthrough of SigmaSeal. Plenty of pictures, a few puzzles, some arguing. Allow about 15 minutes.*
 
 ---
 
@@ -29,7 +29,7 @@ That question is what this whole project is about.
 
 ## Meet the cast
 
-![DetectForge architecture, animated](img/architecture.svg)
+![SigmaSeal architecture, animated](img/architecture.svg)
 
 There are five characters, and each one has exactly one job:
 
@@ -214,9 +214,9 @@ A **pass** means the rule caught 100% of held-out attacks, flagged 0 held-out be
 ## Try it yourself
 
 ```bash
-git clone https://github.com/ramaswaa/detectforge.git && cd detectforge
+git clone https://github.com/ramaswaa/sigmaseal.git && cd sigmaseal
 .venv/bin/pytest -v tests                              # 72 tests, no API key needed
-PYTHONPATH=src .venv/bin/python -m detectforge.cli demo  # offline reference run
+PYTHONPATH=src .venv/bin/python -m sigmaseal.cli demo  # offline reference run
 ./run_eval.sh                                            # live benchmark (needs OPENAI_API_KEY)
 ```
 

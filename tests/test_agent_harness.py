@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from types import SimpleNamespace
 
-from detectforge.agent import _execute_tool, run_agentic_closed_loop, run_offline_reference
-from detectforge.corpus import REFERENCE_RULES, SCENARIOS, dev_events, holdout_events, split_dev
-from detectforge.schemas import SigmaProposal
+from sigmaseal.agent import _execute_tool, run_agentic_closed_loop, run_offline_reference
+from sigmaseal.corpus import REFERENCE_RULES, SCENARIOS, dev_events, holdout_events, split_dev
+from sigmaseal.schemas import SigmaProposal
 
 
 
@@ -163,7 +163,7 @@ def test_out_of_turns_submits_best_rule_not_last(monkeypatch) -> None:
 
 
 def test_candidate_rank_orders_by_dev_signals() -> None:
-    from detectforge.agent import candidate_rank
+    from sigmaseal.agent import candidate_rank
 
     brief, events = SCENARIOS["SCN-01"]
     def res(y):

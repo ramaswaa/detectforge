@@ -8,15 +8,15 @@ from pathlib import Path
 
 import pytest
 
-from detectforge.agent import run_offline_reference
-from detectforge.cli import main
-from detectforge.guardrails import compute_approval_hash
-from detectforge.report import (
+from sigmaseal.agent import run_offline_reference
+from sigmaseal.cli import main
+from sigmaseal.guardrails import compute_approval_hash
+from sigmaseal.report import (
     sign_approval_bundle,
     verify_approved_bundle,
     write_approval_bundle,
 )
-from detectforge.signing import SignatureError, load_gate_key
+from sigmaseal.signing import SignatureError, load_gate_key
 
 KEY = bytes(range(32))
 OTHER_KEY = bytes(range(1, 33))
@@ -109,7 +109,7 @@ def test_pending_bundle_does_not_verify_as_approved(tmp_path: Path, run) -> None
 
 def test_key_file_created_private_and_stable() -> None:
     key = load_gate_key()
-    path = Path(os.environ["DETECTFORGE_GATE_KEY_FILE"])
+    path = Path(os.environ["SIGMASEAL_GATE_KEY_FILE"])
     assert len(key) == 32
     assert path.stat().st_mode & 0o777 == 0o600
     assert load_gate_key() == key
@@ -117,13 +117,13 @@ def test_key_file_created_private_and_stable() -> None:
 
 def test_world_readable_key_file_refused() -> None:
     load_gate_key()
-    os.chmod(os.environ["DETECTFORGE_GATE_KEY_FILE"], 0o644)
+    os.chmod(os.environ["SIGMASEAL_GATE_KEY_FILE"], 0o644)
     with pytest.raises(SignatureError, match="readable by other users"):
         load_gate_key()
 
 
 def test_short_env_key_refused(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("DETECTFORGE_GATE_KEY", "too-short")
+    monkeypatch.setenv("SIGMASEAL_GATE_KEY", "too-short")
     with pytest.raises(SignatureError, match="at least 32 bytes"):
         load_gate_key()
 

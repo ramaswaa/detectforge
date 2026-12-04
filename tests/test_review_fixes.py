@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from detectforge.agent import run_offline_reference
-from detectforge.corpus import REFERENCE_RULES, SCENARIOS
-from detectforge.gate import evaluate_policy_gate
-from detectforge.sigma_metadata import CANONICAL_LOGSOURCE, canonicalize_sigma_metadata, metadata_problems
+from sigmaseal.agent import run_offline_reference
+from sigmaseal.corpus import REFERENCE_RULES, SCENARIOS
+from sigmaseal.gate import evaluate_policy_gate
+from sigmaseal.sigma_metadata import CANONICAL_LOGSOURCE, canonicalize_sigma_metadata, metadata_problems
 
 MESSY = """title: x
 logsource:
@@ -62,7 +62,7 @@ def test_gate_blocks_noncanonical_metadata_that_skipped_the_harness():
 
 
 def test_gate_guardrails_use_the_same_dev_events_as_the_agent(monkeypatch):
-    import detectforge.gate as gate
+    import sigmaseal.gate as gate
 
     calls = []
     real = gate.log_source_events
@@ -72,7 +72,7 @@ def test_gate_guardrails_use_the_same_dev_events_as_the_agent(monkeypatch):
 
 
 def test_cli_run_replaces_stale_bundle(tmp_path: Path, monkeypatch):
-    from detectforge.cli import main
+    from sigmaseal.cli import main
 
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-not-real")  # offline run; never read the real .env
 
@@ -83,7 +83,7 @@ def test_cli_run_replaces_stale_bundle(tmp_path: Path, monkeypatch):
 
 
 def test_clear_stale_bundles_removes_only_named_scenarios(tmp_path: Path):
-    from detectforge.cli import _clear_stale_bundles
+    from sigmaseal.cli import _clear_stale_bundles
 
     for scn in ("SCN-01", "SCN-02"):
         (tmp_path / f"pr_bundle_{scn}.json").write_text("{}")

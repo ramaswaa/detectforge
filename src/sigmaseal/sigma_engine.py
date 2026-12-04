@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from detectforge.schemas import (
+from sigmaseal.schemas import (
     LogSchema,
     ReplayEventMatch,
     ReplayReport,

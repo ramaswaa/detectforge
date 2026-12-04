@@ -17,7 +17,7 @@ from typing import Any
 
 import yaml
 
-# SigmaHQ conventions for each DetectForge log source.
+# SigmaHQ conventions for each SigmaSeal log source.
 CANONICAL_LOGSOURCE: dict[str, dict[str, str]] = {
     "cloudtrail": {"product": "aws", "service": "cloudtrail"},
     "k8s_audit": {"product": "kubernetes", "service": "audit"},

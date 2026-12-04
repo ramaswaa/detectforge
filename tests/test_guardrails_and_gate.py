@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from detectforge.corpus import SCENARIOS
-from detectforge.evals import run_gate_controls
-from detectforge.guardrails import (
+from sigmaseal.corpus import SCENARIOS
+from sigmaseal.evals import run_gate_controls
+from sigmaseal.guardrails import (
     compute_approval_hash,
     inspect_sigma_rule_safety,
     sanitize_events_for_llm,

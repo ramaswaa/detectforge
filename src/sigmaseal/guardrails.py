@@ -9,9 +9,9 @@ from typing import Any
 
 import yaml
 
-from detectforge.env import redact_secrets
-from detectforge.schemas import GuardrailFinding, LogSchema, TelemetryEvent
-from detectforge.sigma_engine import (
+from sigmaseal.env import redact_secrets
+from sigmaseal.schemas import GuardrailFinding, LogSchema, TelemetryEvent
+from sigmaseal.sigma_engine import (
     block_is_vacuous,
     block_match_rate,
     condition_polarity,

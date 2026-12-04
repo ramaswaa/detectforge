@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import json
 
-from detectforge.agent import _execute_tool, run_offline_reference
-from detectforge.corpus import LOG_SCHEMAS, SCENARIOS, dev_events, holdout_events
-from detectforge.gate import evaluate_policy_gate
-from detectforge.schemas import SigmaProposal
-from detectforge.sigma_engine import replay_sigma_rule
+from sigmaseal.agent import _execute_tool, run_offline_reference
+from sigmaseal.corpus import LOG_SCHEMAS, SCENARIOS, dev_events, holdout_events
+from sigmaseal.gate import evaluate_policy_gate
+from sigmaseal.schemas import SigmaProposal
+from sigmaseal.sigma_engine import replay_sigma_rule
 
 MATCH_ALL_CLOUDTRAIL = """title: Match everything
 id: T-ALL

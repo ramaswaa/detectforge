@@ -3,7 +3,7 @@ requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "detectforge"
+name = "sigmaseal"
 version = "0.1.0"
 description = "Evidence-first agentic detection engineering, attack-replay validation, and approval-gated SIEM deployment POC"
 readme = "README.md"
@@ -20,7 +20,7 @@ dev = [
 ]
 
 [project.scripts]
-detectforge = "detectforge.cli:main"
+sigmaseal = "sigmaseal.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -30,4 +30,4 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.setuptools.package-data]
-detectforge = ["mitre_enterprise_techniques.txt"]
+sigmaseal = ["mitre_enterprise_techniques.txt"]

@@ -10,7 +10,7 @@ from typing import Any
 import yaml
 from openai import OpenAI
 
-from detectforge.corpus import (
+from sigmaseal.corpus import (
     EXISTING_RULES,
     LOG_SCHEMAS,
     REFERENCE_RULES,
@@ -20,14 +20,14 @@ from detectforge.corpus import (
     log_source_events,
     split_dev,
 )
-from detectforge.env import load_openai_credentials, redact_secrets
-from detectforge.gate import evaluate_policy_gate
-from detectforge.guardrails import (
+from sigmaseal.env import load_openai_credentials, redact_secrets
+from sigmaseal.gate import evaluate_policy_gate
+from sigmaseal.guardrails import (
     inspect_sigma_rule_safety,
     sanitize_events_for_llm,
     sanitize_untrusted_text,
 )
-from detectforge.schemas import (
+from sigmaseal.schemas import (
     AgentRunResult,
     GuardrailFinding,
     LogSourceName,
@@ -37,8 +37,8 @@ from detectforge.schemas import (
     ThreatBrief,
     ToolTraceStep,
 )
-from detectforge.sigma_engine import replay_sigma_rule
-from detectforge.sigma_metadata import canonicalize_sigma_metadata
+from sigmaseal.sigma_engine import replay_sigma_rule
+from sigmaseal.sigma_metadata import canonicalize_sigma_metadata
 
 # Shared by the agent and the context-augmented baseline so both arms get identical engine docs.
 SIGMA_ENGINE_FEATURES = """SUPPORTED SIGMA ENGINE FEATURES IN THIS ENVIRONMENT:
@@ -399,7 +399,7 @@ def run_offline_reference(scenario_id: str) -> AgentRunResult:
             "Excludes explicitly scoped authorized automation identities verified in replay."
         ],
         assumptions_and_limitations=[
-            "Requires normalized SIEM field mapping matching DetectForge schema.",
+            "Requires normalized SIEM field mapping matching SigmaSeal schema.",
             "Human SOC lead approval required before SIEM deployment.",
         ],
         ciso_executive_summary=(

@@ -5,9 +5,9 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from detectforge.agent import run_offline_reference
-from detectforge.corpus import SCENARIOS
-from detectforge.report import (
+from sigmaseal.agent import run_offline_reference
+from sigmaseal.corpus import SCENARIOS
+from sigmaseal.report import (
     render_html_report,
     sign_approval_bundle,
     write_approval_bundle,
@@ -30,7 +30,7 @@ def test_offline_reference_pipeline_and_hitl_approval(tmp_path: Path) -> None:
 
     html_path = render_html_report(runs, tmp_path / "report.html")
     html_text = html_path.read_text(encoding="utf-8")
-    assert "DetectForge" in html_text
+    assert "SigmaSeal" in html_text
     assert "SCN-05" in html_text
 
     bundle_path = write_approval_bundle(runs[0], tmp_path / "bundle.json")
@@ -41,8 +41,8 @@ def test_offline_reference_pipeline_and_hitl_approval(tmp_path: Path) -> None:
 
 
 def test_render_html_handles_error_run_with_none_replay(tmp_path: Path) -> None:
-    from detectforge.gate import evaluate_policy_gate
-    from detectforge.schemas import AgentRunResult
+    from sigmaseal.gate import evaluate_policy_gate
+    from sigmaseal.schemas import AgentRunResult
 
     brief, _ = SCENARIOS["SCN-01"]
     failed = AgentRunResult(

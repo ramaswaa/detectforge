@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
-from detectforge.schemas import (
+from sigmaseal.schemas import (
     ExistingRuleSummary,
     LogFieldSpec,
     LogSchema,
@@ -952,8 +952,8 @@ SCENARIOS: dict[str, tuple[ThreatBrief, list[TelemetryEvent]]] = {
 
 
 def _attach_holdout() -> None:
-    from detectforge.corpus_dev_v2 import DEV_V2_EVENTS
-    from detectforge.corpus_holdout import HOLDOUT_EVENTS
+    from sigmaseal.corpus_dev_v2 import DEV_V2_EVENTS
+    from sigmaseal.corpus_holdout import HOLDOUT_EVENTS
 
     for scenario_id, extra_dev in DEV_V2_EVENTS.items():
         SCENARIOS[scenario_id][1].extend(extra_dev)

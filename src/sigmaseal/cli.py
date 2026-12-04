@@ -1,21 +1,21 @@
-"""Command-line interface for DetectForge."""
+"""Command-line interface for SigmaSeal."""
 
 from __future__ import annotations
 
 import argparse
 from pathlib import Path
 
-from detectforge.agent import (
+from sigmaseal.agent import (
     run_agentic_closed_loop,
     run_baseline_single_shot,
     run_offline_reference,
 )
-from detectforge.corpus import SCENARIOS
-from detectforge.env import load_openai_credentials
-from detectforge.schemas import AgentRunResult
-from detectforge.signing import SignatureError
-from detectforge.evals import run_eval_suite, run_gate_controls
-from detectforge.report import (
+from sigmaseal.corpus import SCENARIOS
+from sigmaseal.env import load_openai_credentials
+from sigmaseal.schemas import AgentRunResult
+from sigmaseal.signing import SignatureError
+from sigmaseal.evals import run_eval_suite, run_gate_controls
+from sigmaseal.report import (
     render_html_report,
     sign_approval_bundle,
     verify_approved_bundle,
@@ -33,7 +33,7 @@ def _clear_stale_bundles(out_dir: Path, scenario_ids) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="detectforge",
+        prog="sigmaseal",
         description="Evidence-first agentic detection engineering & attack-replay validation.",
     )
     parser.add_argument(

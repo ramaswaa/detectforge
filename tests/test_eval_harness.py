@@ -6,12 +6,12 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from detectforge import evals
-from detectforge.agent import run_baseline_single_shot, run_offline_reference
-from detectforge.corpus import SCENARIOS, holdout_events
-from detectforge.gate import evaluate_policy_gate
-from detectforge.report import render_html_report
-from detectforge.schemas import AgentRunResult
+from sigmaseal import evals
+from sigmaseal.agent import run_baseline_single_shot, run_offline_reference
+from sigmaseal.corpus import SCENARIOS, holdout_events
+from sigmaseal.gate import evaluate_policy_gate
+from sigmaseal.report import render_html_report
+from sigmaseal.schemas import AgentRunResult
 
 
 class _FakeCompletions:
@@ -135,7 +135,7 @@ def test_repair_arm_caps_at_one_retry(monkeypatch) -> None:
 
 
 def test_compile_feedback_hides_event_ids() -> None:
-    from detectforge.agent import compile_feedback
+    from sigmaseal.agent import compile_feedback
 
     bad = "title: x\nlogsource: {product: aws}\ndetection:\n  sel: {eventName: StopLogging}\n  condition: sel and eventName == 'x'\n"
     fb = compile_feedback(bad, "cloudtrail")

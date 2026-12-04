@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import pytest
 
-from detectforge.corpus import LOG_SCHEMAS, REFERENCE_RULES, SCENARIOS, log_source_events
-from detectforge.guardrails import inspect_sigma_rule_safety, sanitize_untrusted_text
-from detectforge.sigma_engine import condition_polarity
+from sigmaseal.corpus import LOG_SCHEMAS, REFERENCE_RULES, SCENARIOS, log_source_events
+from sigmaseal.guardrails import inspect_sigma_rule_safety, sanitize_untrusted_text
+from sigmaseal.sigma_engine import condition_polarity
 
 CT = LOG_SCHEMAS["cloudtrail"]
 SEL = """  sel:

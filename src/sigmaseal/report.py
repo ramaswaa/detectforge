@@ -7,11 +7,11 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from detectforge.corpus import SCENARIOS
-from detectforge.env import redact_secrets
-from detectforge.guardrails import compute_approval_hash
-from detectforge.schemas import AgentRunResult, EvalSuiteReport
-from detectforge.signing import (
+from sigmaseal.corpus import SCENARIOS
+from sigmaseal.env import redact_secrets
+from sigmaseal.guardrails import compute_approval_hash
+from sigmaseal.schemas import AgentRunResult, EvalSuiteReport
+from sigmaseal.signing import (
     SignatureError,
     attest_bundle,
     load_gate_key,
@@ -304,7 +304,7 @@ def render_html_report(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DetectForge — Applied AI Detection Engineering Report</title>
+  <title>SigmaSeal — Applied AI Detection Engineering Report</title>
   <style>
     :root {{ --bg: #0b1020; --panel: #131a2e; --border: #26314f; --text: #e6ecff; --muted: #9aa7c7; --pass: #19c37d; --fail: #ff5c77; --accent: #5aa9ff; }}
     * {{ box-sizing: border-box; }}
@@ -337,7 +337,7 @@ def render_html_report(
 </head>
 <body>
   <div class="container">
-    <h1>DetectForge — Evidence-First Agentic Detection Engineering</h1>
+    <h1>SigmaSeal — Evidence-First Agentic Detection Engineering</h1>
     <p class="muted">Deterministic SIEM schema validation, attack &amp; evasion replay, prompt-injection defense, and approval-gated deployment readiness.</p>
     <div class="kpis">
       <div class="kpi"><div class="label">Policy Gate Passed</div><div class="val">{passed}/{total}</div></div>

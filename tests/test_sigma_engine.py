@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from detectforge.corpus import LOG_SCHEMAS, REFERENCE_RULES, SCENARIOS
-from detectforge.sigma_engine import parse_sigma_rule, replay_sigma_rule
+from sigmaseal.corpus import LOG_SCHEMAS, REFERENCE_RULES, SCENARIOS
+from sigmaseal.sigma_engine import parse_sigma_rule, replay_sigma_rule
 
 
 def test_all_reference_rules_achieve_perfect_replay() -> None:

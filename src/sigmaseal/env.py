@@ -58,7 +58,7 @@ def load_openai_credentials(
         candidates: list[Path] = []
         if env_file is not None:
             candidates.append(env_file)
-        if env_override := os.environ.get("DETECTFORGE_ENV_FILE"):
+        if env_override := os.environ.get("SIGMASEAL_ENV_FILE"):
             candidates.append(Path(env_override))
         candidates.extend(fallback_paths)
 

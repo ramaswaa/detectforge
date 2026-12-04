@@ -5,17 +5,17 @@ from __future__ import annotations
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
-from detectforge.agent import run_agentic_closed_loop, run_baseline_single_shot
-from detectforge.corpus import LOG_SCHEMAS, SCENARIOS, holdout_events
-from detectforge.gate import evaluate_policy_gate
-from detectforge.schemas import (
+from sigmaseal.agent import run_agentic_closed_loop, run_baseline_single_shot
+from sigmaseal.corpus import LOG_SCHEMAS, SCENARIOS, holdout_events
+from sigmaseal.gate import evaluate_policy_gate
+from sigmaseal.schemas import (
     AgentRunResult,
     ArmScenarioStats,
     EvalSuiteReport,
     SigmaProposal,
 )
-from detectforge.sigma_engine import replay_sigma_rule
-from detectforge.sigma_metadata import canonicalize_sigma_metadata
+from sigmaseal.sigma_engine import replay_sigma_rule
+from sigmaseal.sigma_metadata import canonicalize_sigma_metadata
 
 
 def run_gate_controls() -> tuple[int, int, list[str]]:

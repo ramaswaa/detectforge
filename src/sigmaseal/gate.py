@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from detectforge.corpus import LOG_SCHEMAS, log_source_events
-from detectforge.guardrails import compute_approval_hash, inspect_sigma_rule_safety
-from detectforge.sigma_metadata import metadata_problems
-from detectforge.schemas import (
+from sigmaseal.corpus import LOG_SCHEMAS, log_source_events
+from sigmaseal.guardrails import compute_approval_hash, inspect_sigma_rule_safety
+from sigmaseal.sigma_metadata import metadata_problems
+from sigmaseal.schemas import (
     GateVerdict,
     ReplayReport,
     SigmaProposal,
