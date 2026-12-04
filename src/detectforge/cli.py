@@ -13,13 +13,22 @@ from detectforge.agent import (
 from detectforge.corpus import SCENARIOS
 from detectforge.env import load_openai_credentials
 from detectforge.schemas import AgentRunResult
+from detectforge.signing import SignatureError
 from detectforge.evals import run_eval_suite, run_gate_controls
 from detectforge.report import (
     render_html_report,
     sign_approval_bundle,
+    verify_approved_bundle,
     write_approval_bundle,
     write_audit_jsonl,
 )
+
+
+def _clear_stale_bundles(out_dir: Path, scenario_ids) -> None:
+    """Delete earlier PR bundles for these scenarios, so a scenario that fails this
+    run cannot leave an old (possibly unsigned) bundle that looks current."""
+    for scn_id in scenario_ids:
+        (out_dir / f"pr_bundle_{scn_id}.json").unlink(missing_ok=True)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -74,10 +83,18 @@ def main(argv: list[str] | None = None) -> int:
     p_app.add_argument("--bundle", type=Path, required=True)
     p_app.add_argument("--approver", required=True)
 
+    p_ver = sub.add_parser(
+        "verify",
+        help="Deploy-side check that an approved bundle's gate attestation and approval verify.",
+    )
+    p_ver.add_argument("--bundle", type=Path, required=True)
+
     args = parser.parse_args(argv)
-    load_openai_credentials(env_file=args.env_file)
+    if args.command not in ("approve", "verify"):  # signing needs no model key
+        load_openai_credentials(env_file=args.env_file)
 
     if args.command == "run":
+        _clear_stale_bundles(args.out_dir, [args.scenario])
         if args.mode == "offline":
             res = run_offline_reference(args.scenario)
         elif args.mode == "baseline":
@@ -111,6 +128,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res.gate_verdict.passed else 1
 
     if args.command == "demo":
+        _clear_stale_bundles(args.out_dir, SCENARIOS)
         ctrl_pass, ctrl_total, ctrl_details = run_gate_controls()
         print(f"Gate Controls: {ctrl_pass}/{ctrl_total} passed")
         for line in ctrl_details:
@@ -141,6 +159,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if (ctrl_pass == ctrl_total and all(r.gate_verdict.passed for r in runs)) else 1
 
     if args.command == "eval":
+        _clear_stale_bundles(args.out_dir, SCENARIOS)
         eval_report, all_runs, ctrl_details = run_eval_suite(
             model=args.model,
             scenario_ids=args.scenarios,
@@ -195,10 +214,26 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if eval_report.gate_controls_passed == eval_report.gate_controls_total else 1
 
     if args.command == "approve":
-        signed = sign_approval_bundle(args.bundle, args.approver)
+        try:
+            signed = sign_approval_bundle(args.bundle, args.approver)
+        except SignatureError as exc:
+            print(f"REFUSED: {exc}")
+            return 2
         print(
             f"Approved {signed['scenario_id']} by {signed['approved_by']} "
-            f"(sha256={signed['approval_hash_sha256']})"
+            f"(sha256={signed['approval_hash_sha256']}, key_id={signed['key_id']})"
+        )
+        return 0
+
+    if args.command == "verify":
+        try:
+            info = verify_approved_bundle(args.bundle)
+        except SignatureError as exc:
+            print(f"INVALID: {exc}")
+            return 2
+        print(
+            f"VALID: {info['scenario_id']} approved by {info['approved_by']} "
+            f"at {info['approved_at_utc']} (key_id={info['key_id']})"
         )
         return 0
 

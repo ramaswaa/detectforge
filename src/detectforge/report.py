@@ -11,6 +11,14 @@ from detectforge.corpus import SCENARIOS
 from detectforge.env import redact_secrets
 from detectforge.guardrails import compute_approval_hash
 from detectforge.schemas import AgentRunResult, EvalSuiteReport
+from detectforge.signing import (
+    SignatureError,
+    attest_bundle,
+    load_gate_key,
+    sign_approval,
+    verify_approval,
+    verify_gate_attestation,
+)
 
 
 def write_audit_jsonl(runs: list[AgentRunResult], output_path: Path) -> Path:
@@ -25,8 +33,10 @@ def write_audit_jsonl(runs: list[AgentRunResult], output_path: Path) -> Path:
     return output_path
 
 
-def write_approval_bundle(run: AgentRunResult, output_path: Path) -> Path:
-    """Write a draft SIEM PR bundle requiring human approval before deployment."""
+def write_approval_bundle(
+    run: AgentRunResult, output_path: Path, key: bytes | None = None
+) -> Path:
+    """Write a gate-attested (HMAC) draft SIEM PR bundle requiring human approval."""
     if not run.proposal or not run.gate_verdict.passed:
         raise ValueError(
             f"Cannot export approval bundle for {run.scenario_id}: policy gate did not pass."
@@ -55,30 +65,58 @@ def write_approval_bundle(run: AgentRunResult, output_path: Path) -> Path:
         },
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
     }
-    output_path.write_text(
-        redact_secrets(json.dumps(bundle, indent=2)), encoding="utf-8"
-    )
+    # Redact before signing so the attested bytes are exactly what is written.
+    bundle = json.loads(redact_secrets(json.dumps(bundle)))
+    attest_bundle(bundle, key if key is not None else load_gate_key())
+    output_path.write_text(json.dumps(bundle, indent=2), encoding="utf-8")
     return output_path
 
 
-def sign_approval_bundle(bundle_path: Path, approver: str) -> dict[str, str]:
-    """Verify immutable SHA-256 hash and record human approval sign-off."""
+def sign_approval_bundle(
+    bundle_path: Path, approver: str, key: bytes | None = None
+) -> dict[str, str]:
+    """Verify the gate attestation, then record a keyed human approval."""
+    key = key if key is not None else load_gate_key(create=False)
     bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
-    expected_hash = compute_approval_hash(
-        bundle["scenario_id"], bundle["sigma_yaml"]
-    )
+    expected_hash = compute_approval_hash(bundle["scenario_id"], bundle["sigma_yaml"])
     if expected_hash != bundle.get("approval_hash_sha256"):
-        raise ValueError(
+        raise SignatureError(
             "Integrity check failed: Sigma YAML was modified after policy gate verification!"
         )
+    verify_gate_attestation(bundle, key)
+    if bundle.get("status") != "PENDING_HUMAN_APPROVAL" or "approval_signature" in bundle:
+        raise SignatureError(f"Bundle is not pending approval (status={bundle.get('status')}).")
+    if not approver.strip():
+        raise SignatureError("Approver must be non-empty.")
     bundle["status"] = "HUMAN_APPROVED_READY_FOR_SIEM_PR"
-    bundle["approved_by"] = approver
+    bundle["approved_by"] = approver.strip()
     bundle["approved_at_utc"] = datetime.now(timezone.utc).isoformat()
+    sign_approval(bundle, key)
     bundle_path.write_text(json.dumps(bundle, indent=2), encoding="utf-8")
     return {
         "scenario_id": bundle["scenario_id"],
-        "approved_by": approver,
+        "approved_by": bundle["approved_by"],
         "approval_hash_sha256": expected_hash,
+        "key_id": bundle["approval_signature"]["key_id"],
+    }
+
+
+def verify_approved_bundle(bundle_path: Path, key: bytes | None = None) -> dict[str, str]:
+    """Deploy-side check: content hash, gate attestation and approval signature all verify."""
+    key = key if key is not None else load_gate_key(create=False)
+    bundle = json.loads(bundle_path.read_text(encoding="utf-8"))
+    if compute_approval_hash(bundle["scenario_id"], bundle["sigma_yaml"]) != bundle.get(
+        "approval_hash_sha256"
+    ):
+        raise SignatureError("Integrity check failed: Sigma YAML does not match its hash.")
+    if bundle.get("status") != "HUMAN_APPROVED_READY_FOR_SIEM_PR":
+        raise SignatureError(f"Bundle is not approved (status={bundle.get('status')}).")
+    verify_approval(bundle, key)
+    return {
+        "scenario_id": bundle["scenario_id"],
+        "approved_by": bundle["approved_by"],
+        "approved_at_utc": bundle["approved_at_utc"],
+        "key_id": bundle["approval_signature"]["key_id"],
     }
 
 
