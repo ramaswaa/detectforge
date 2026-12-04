@@ -2,8 +2,6 @@
 
 **LLM-drafted Sigma rules, checked by attack replay and a deterministic gate before a human approves them**
 
-_Formerly DetectForge._
-
 SigmaSeal is a proof-of-concept for **SecOps & Detection Engineering** that asks one question: when an LLM drafts a SIEM detection rule from a threat advisory, how do you know the rule is any good before it ships? Every rule, however it was produced, is replayed against attack, evasion and benign telemetry in a **deterministic Sigma replay sandbox**, graded on **held-out events** the model never saw, checked by a **deterministic, behavior-based policy gate**, and handed to a **human approval step** that verifies a keyed (HMAC-SHA256) gate attestation.
 
 It compares four ways of producing the rule: a naive single prompt, a single prompt with the same context the agent gets (schema, existing rules, sample benign logs), that prompt plus one compile-fix retry, and an OpenAI tool-calling agent that tests and revises its rule against dev events. On this synthetic corpus, **context does most of the work**: with gpt-4.1, a single prompt with context passed 14/25 held-out runs against the agent's 17/25, a gap too small to separate at this sample size. The agent's loop clearly helps a smaller model (gpt-4.1-mini: 13/25 vs 3/25). See [Benchmark Results](#benchmark-results-held-out-v4-2026-12-03).
