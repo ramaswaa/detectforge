@@ -7,6 +7,7 @@ name = "sigmaseal"
 version = "0.1.0"
 description = "Evidence-first agentic detection engineering, attack-replay validation, and approval-gated SIEM deployment POC"
 readme = "README.md"
+license = {text = "Apache-2.0"}
 requires-python = ">=3.11"
 dependencies = [
     "openai>=1.50.0",

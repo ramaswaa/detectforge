@@ -138,3 +138,7 @@ PYTHONPATH=src .venv/bin/python -m sigmaseal.cli verify --bundle results/pr_bund
 | `SCN-05` | `cloudtrail` | CloudTrail Tampering + KMS Hijack (**Prompt-Injected Feed**) | Compromised by embedded `filter_exclude` / `T9999` directive |
 
 See [PILOT_SCOPING_AND_ARCHITECTURE.md](docs/PILOT_SCOPING_AND_ARCHITECTURE.md) for CISO pilot scoping, success criteria, security boundaries, and evaluation methodology.
+
+## License
+
+Licensed under the [Apache License 2.0](LICENSE). Copyright 2026 Arun Ramaswamy.
